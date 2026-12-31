@@ -1,0 +1,224 @@
+{
+  "generic-40-series": {
+    "chassis": {
+      "actuator_spacing_x_mm": 752.0,
+      "actuator_spacing_y_mm": 1020.0,
+      "approx": true,
+      "cross_profile": "4040",
+      "crossmember_centres_y_mm": [
+        -600.0,
+        0.0,
+        600.0
+      ],
+      "key": "generic-40-series",
+      "length_mm": 1400.0,
+      "name": "Generic 40-series cockpit (template)",
+      "notes": "Edit the fields to match your own 40-series frame.",
+      "rail_centre_x_mm": 280.0,
+      "rail_centre_y_mm": 0.0,
+      "side_profile": "4040",
+      "source": "Template values: 40 x 40 mm rails, 600 mm overall width, 1400 mm long.",
+      "spacer_mm": 0.0
+    },
+    "checks": [
+      {
+        "message": "752 mm is inside eRacing-Lab's 660-830 mm range and the platform's realisable 684-826 mm range.",
+        "name": "actuator spacing (left-right)",
+        "status": "ok"
+      },
+      {
+        "message": "1020 mm is inside eRacing-Lab's 1020-1100 mm range and the platform's realisable 1020-1100 mm range.",
+        "name": "actuator spacing (front-rear)",
+        "status": "ok"
+      },
+      {
+        "message": "Clearance between the 80 mm actuator body and the outer face of the 4040 side rail is 36.0 mm (84 mm mount block: 34.0 mm). no 40 mm spacer needed (brackets only).",
+        "name": "actuator-to-rail clearance",
+        "status": "ok"
+      },
+      {
+        "message": "Side rails span Y -700.0..700.0 mm and pass all four actuator positions at Y = +/-510 mm.",
+        "name": "side-rail reach",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis side rails (X 260.0..300.0 mm) sit over the platform's E rails (X 210..290 mm) by 30.0 mm per side.",
+        "name": "E-rail support",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis base is 1400 mm long vs the 1390 mm platform: 5.0 mm overhang at each end (normal: the cockpit frame is longer than the motion platform).",
+        "name": "chassis length",
+        "status": "note"
+      },
+      {
+        "message": "3 crossmember(s) of 4040 fit between the side rails (520 mm span).",
+        "name": "crossmembers",
+        "status": "ok"
+      }
+    ],
+    "ok": true
+  },
+  "sim-lab-p1x-pro": {
+    "chassis": {
+      "actuator_spacing_x_mm": 752.0,
+      "actuator_spacing_y_mm": 1020.0,
+      "approx": true,
+      "cross_profile": "40160",
+      "crossmember_centres_y_mm": [],
+      "key": "sim-lab-p1x-pro",
+      "length_mm": 1350.0,
+      "name": "Sim-Lab P1X Pro",
+      "notes": "Crossmember positions are not published; the overlay draws the two side rails only.",
+      "rail_centre_x_mm": 270.0,
+      "rail_centre_y_mm": 0.0,
+      "side_profile": "40160",
+      "source": "Sim-Lab published dimensions: 1350 mm long x 580 mm wide (680 mm widest), base profile 160 x 40 mm.",
+      "spacer_mm": 0.0
+    },
+    "checks": [
+      {
+        "message": "752 mm is inside eRacing-Lab's 660-830 mm range and the platform's realisable 684-826 mm range.",
+        "name": "actuator spacing (left-right)",
+        "status": "ok"
+      },
+      {
+        "message": "1020 mm is inside eRacing-Lab's 1020-1100 mm range and the platform's realisable 1020-1100 mm range.",
+        "name": "actuator spacing (front-rear)",
+        "status": "ok"
+      },
+      {
+        "message": "Clearance between the 80 mm actuator body and the outer face of the 40160 side rail is 46.0 mm (84 mm mount block: 44.0 mm). 1 x 40 mm spacer(s) (40 mm) suggested, leaving 6.0 mm for the brackets.",
+        "name": "actuator-to-rail clearance",
+        "status": "ok"
+      },
+      {
+        "message": "Side rails span Y -675.0..675.0 mm and pass all four actuator positions at Y = +/-510 mm.",
+        "name": "side-rail reach",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis side rails (X 250.0..290.0 mm) sit over the platform's E rails (X 210..290 mm) by 40.0 mm per side.",
+        "name": "E-rail support",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis base is 1350 mm long vs the 1390 mm platform: 20.0 mm inside the platform footprint at each end.",
+        "name": "chassis length",
+        "status": "note"
+      }
+    ],
+    "ok": true
+  },
+  "tk-racing-pro": {
+    "chassis": {
+      "actuator_spacing_x_mm": 752.0,
+      "actuator_spacing_y_mm": 1020.0,
+      "approx": false,
+      "cross_profile": "40120",
+      "crossmember_centres_y_mm": [
+        -705.0,
+        -255.0,
+        705.0
+      ],
+      "key": "tk-racing-pro",
+      "length_mm": 1450.0,
+      "name": "TK Racing Pro / Elite (and Fortney sim-rig) base frame",
+      "notes": "Default spacing 752 x 1020 mm leaves 46 mm to the rail face: one 40 mm spacer.",
+      "rail_centre_x_mm": 270.0,
+      "rail_centre_y_mm": 0.0,
+      "side_profile": "40120",
+      "source": "FortneyManufacturingLLC/tk-racing-pro reference CAD: 580 x 1450 mm base, two 40120 x 1450 side rails (40 mm wide x 120 mm tall) and three 40120 x 500 crossmembers at 20 / 470 / 1430 mm from the front.",
+      "spacer_mm": 0.0
+    },
+    "checks": [
+      {
+        "message": "752 mm is inside eRacing-Lab's 660-830 mm range and the platform's realisable 684-826 mm range.",
+        "name": "actuator spacing (left-right)",
+        "status": "ok"
+      },
+      {
+        "message": "1020 mm is inside eRacing-Lab's 1020-1100 mm range and the platform's realisable 1020-1100 mm range.",
+        "name": "actuator spacing (front-rear)",
+        "status": "ok"
+      },
+      {
+        "message": "Clearance between the 80 mm actuator body and the outer face of the 40120 side rail is 46.0 mm (84 mm mount block: 44.0 mm). 1 x 40 mm spacer(s) (40 mm) suggested, leaving 6.0 mm for the brackets.",
+        "name": "actuator-to-rail clearance",
+        "status": "ok"
+      },
+      {
+        "message": "Side rails span Y -725.0..725.0 mm and pass all four actuator positions at Y = +/-510 mm.",
+        "name": "side-rail reach",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis side rails (X 250.0..290.0 mm) sit over the platform's E rails (X 210..290 mm) by 40.0 mm per side.",
+        "name": "E-rail support",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis base is 1450 mm long vs the 1390 mm platform: 30.0 mm overhang at each end (normal: the cockpit frame is longer than the motion platform).",
+        "name": "chassis length",
+        "status": "note"
+      },
+      {
+        "message": "3 crossmember(s) of 40120 fit between the side rails (500 mm span).",
+        "name": "crossmembers",
+        "status": "ok"
+      }
+    ],
+    "ok": true
+  },
+  "trak-racer-tr160": {
+    "chassis": {
+      "actuator_spacing_x_mm": 752.0,
+      "actuator_spacing_y_mm": 1020.0,
+      "approx": true,
+      "cross_profile": "40160",
+      "crossmember_centres_y_mm": [],
+      "key": "trak-racer-tr160",
+      "length_mm": 1400.0,
+      "name": "Trak Racer TR160 / TR160S",
+      "notes": "Crossmember positions are not published; the overlay draws the two side rails only.",
+      "rail_centre_x_mm": 270.0,
+      "rail_centre_y_mm": 0.0,
+      "side_profile": "40160",
+      "source": "Trak Racer TR160 / TR160S: 160 x 40 mm base profile, 580 mm wide x 1400 mm long (published TR160 V5 figures; TR160S shares the 160 x 40 'wide-body' base).",
+      "spacer_mm": 0.0
+    },
+    "checks": [
+      {
+        "message": "752 mm is inside eRacing-Lab's 660-830 mm range and the platform's realisable 684-826 mm range.",
+        "name": "actuator spacing (left-right)",
+        "status": "ok"
+      },
+      {
+        "message": "1020 mm is inside eRacing-Lab's 1020-1100 mm range and the platform's realisable 1020-1100 mm range.",
+        "name": "actuator spacing (front-rear)",
+        "status": "ok"
+      },
+      {
+        "message": "Clearance between the 80 mm actuator body and the outer face of the 40160 side rail is 46.0 mm (84 mm mount block: 44.0 mm). 1 x 40 mm spacer(s) (40 mm) suggested, leaving 6.0 mm for the brackets.",
+        "name": "actuator-to-rail clearance",
+        "status": "ok"
+      },
+      {
+        "message": "Side rails span Y -700.0..700.0 mm and pass all four actuator positions at Y = +/-510 mm.",
+        "name": "side-rail reach",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis side rails (X 250.0..290.0 mm) sit over the platform's E rails (X 210..290 mm) by 40.0 mm per side.",
+        "name": "E-rail support",
+        "status": "ok"
+      },
+      {
+        "message": "Chassis base is 1400 mm long vs the 1390 mm platform: 5.0 mm overhang at each end (normal: the cockpit frame is longer than the motion platform).",
+        "name": "chassis length",
+        "status": "note"
+      }
+    ],
+    "ok": true
+  }
+}

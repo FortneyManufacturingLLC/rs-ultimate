@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rs-ultimate"
+version = "0.1.0"
+description = "eRacing-Lab RS ULTIMATE Gen 2 open reference CAD: parametric 40-series platform, actuators and chassis adaptation in build123d"
+requires-python = ">=3.11"
+dependencies = [
+  "fortney-cad @ git+https://github.com/FortneyManufacturingLLC/fortney-cad@v0.1.4",
+]
+
+[dependency-groups]
+dev = [
+  "numpy>=2.4.6",
+  "pygltflib>=1.16.5",
+  "pytest>=8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rs_ultimate"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

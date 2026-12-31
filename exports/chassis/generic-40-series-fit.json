@@ -1,0 +1,60 @@
+{
+  "chassis": {
+    "actuator_spacing_x_mm": 752.0,
+    "actuator_spacing_y_mm": 1020.0,
+    "approx": true,
+    "cross_profile": "4040",
+    "crossmember_centres_y_mm": [
+      -600.0,
+      0.0,
+      600.0
+    ],
+    "key": "generic-40-series",
+    "length_mm": 1400.0,
+    "name": "Generic 40-series cockpit (template)",
+    "notes": "Edit the fields to match your own 40-series frame.",
+    "rail_centre_x_mm": 280.0,
+    "rail_centre_y_mm": 0.0,
+    "side_profile": "4040",
+    "source": "Template values: 40 x 40 mm rails, 600 mm overall width, 1400 mm long.",
+    "spacer_mm": 0.0
+  },
+  "checks": [
+    {
+      "message": "752 mm is inside eRacing-Lab's 660-830 mm range and the platform's realisable 684-826 mm range.",
+      "name": "actuator spacing (left-right)",
+      "status": "ok"
+    },
+    {
+      "message": "1020 mm is inside eRacing-Lab's 1020-1100 mm range and the platform's realisable 1020-1100 mm range.",
+      "name": "actuator spacing (front-rear)",
+      "status": "ok"
+    },
+    {
+      "message": "Clearance between the 80 mm actuator body and the outer face of the 4040 side rail is 36.0 mm (84 mm mount block: 34.0 mm). no 40 mm spacer needed (brackets only).",
+      "name": "actuator-to-rail clearance",
+      "status": "ok"
+    },
+    {
+      "message": "Side rails span Y -700.0..700.0 mm and pass all four actuator positions at Y = +/-510 mm.",
+      "name": "side-rail reach",
+      "status": "ok"
+    },
+    {
+      "message": "Chassis side rails (X 260.0..300.0 mm) sit over the platform's E rails (X 210..290 mm) by 30.0 mm per side.",
+      "name": "E-rail support",
+      "status": "ok"
+    },
+    {
+      "message": "Chassis base is 1400 mm long vs the 1390 mm platform: 5.0 mm overhang at each end (normal: the cockpit frame is longer than the motion platform).",
+      "name": "chassis length",
+      "status": "note"
+    },
+    {
+      "message": "3 crossmember(s) of 4040 fit between the side rails (520 mm span).",
+      "name": "crossmembers",
+      "status": "ok"
+    }
+  ],
+  "ok": true
+}

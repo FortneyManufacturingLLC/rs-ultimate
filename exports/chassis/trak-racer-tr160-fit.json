@@ -1,0 +1,51 @@
+{
+  "chassis": {
+    "actuator_spacing_x_mm": 752.0,
+    "actuator_spacing_y_mm": 1020.0,
+    "approx": true,
+    "cross_profile": "40160",
+    "crossmember_centres_y_mm": [],
+    "key": "trak-racer-tr160",
+    "length_mm": 1400.0,
+    "name": "Trak Racer TR160 / TR160S",
+    "notes": "Crossmember positions are not published; the overlay draws the two side rails only.",
+    "rail_centre_x_mm": 270.0,
+    "rail_centre_y_mm": 0.0,
+    "side_profile": "40160",
+    "source": "Trak Racer TR160 / TR160S: 160 x 40 mm base profile, 580 mm wide x 1400 mm long (published TR160 V5 figures; TR160S shares the 160 x 40 'wide-body' base).",
+    "spacer_mm": 0.0
+  },
+  "checks": [
+    {
+      "message": "752 mm is inside eRacing-Lab's 660-830 mm range and the platform's realisable 684-826 mm range.",
+      "name": "actuator spacing (left-right)",
+      "status": "ok"
+    },
+    {
+      "message": "1020 mm is inside eRacing-Lab's 1020-1100 mm range and the platform's realisable 1020-1100 mm range.",
+      "name": "actuator spacing (front-rear)",
+      "status": "ok"
+    },
+    {
+      "message": "Clearance between the 80 mm actuator body and the outer face of the 40160 side rail is 46.0 mm (84 mm mount block: 44.0 mm). 1 x 40 mm spacer(s) (40 mm) suggested, leaving 6.0 mm for the brackets.",
+      "name": "actuator-to-rail clearance",
+      "status": "ok"
+    },
+    {
+      "message": "Side rails span Y -700.0..700.0 mm and pass all four actuator positions at Y = +/-510 mm.",
+      "name": "side-rail reach",
+      "status": "ok"
+    },
+    {
+      "message": "Chassis side rails (X 250.0..290.0 mm) sit over the platform's E rails (X 210..290 mm) by 40.0 mm per side.",
+      "name": "E-rail support",
+      "status": "ok"
+    },
+    {
+      "message": "Chassis base is 1400 mm long vs the 1390 mm platform: 5.0 mm overhang at each end (normal: the cockpit frame is longer than the motion platform).",
+      "name": "chassis length",
+      "status": "note"
+    }
+  ],
+  "ok": true
+}

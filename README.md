@@ -1,0 +1,318 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# eRacing-Lab RS ULTIMATE Gen 2 — open-source reference CAD
+
+<p align="center">
+  <a href="https://github.com/gumyr/build123d"><img alt="CAD: build123d" src="https://img.shields.io/badge/CAD-build123d-19457D?style=flat-square&labelColor=BCC4CC"></a>
+  <a href="https://github.com/FortneyManufacturingLLC/fortney-cad"><img alt="Toolkit: fortney-cad v0.1.4" src="https://img.shields.io/badge/toolkit-fortney--cad%20v0.1.4-19457D?style=flat-square&labelColor=BCC4CC"></a>
+  <img alt="Platform: 11 extrusions, 1100 x 1390 x 170 mm" src="https://img.shields.io/badge/platform-1100%20%C3%97%201390%20mm%20%C2%B7%2011%20extrusions-19457D?style=flat-square&labelColor=BCC4CC">
+  <img alt="Chassis fit: 684-826 x 1020-1100 mm" src="https://img.shields.io/badge/actuator%20spacing-684--826%20%C3%97%201020--1100%20mm-2F855A?style=flat-square&labelColor=BCC4CC">
+  <a href="LICENSE"><img alt="License: CERN-OHL-S-2.0" src="https://img.shields.io/badge/license-CERN--OHL--S--2.0-2F855A?style=flat-square&labelColor=BCC4CC"></a>
+</p>
+
+> **Unofficial community reference.** This repository is an independent,
+> open-source parametric reference CAD reconstruction of the **eRacing-Lab
+> RS ULTIMATE Gen 2** 6DOF motion platform (full kit). It is not affiliated
+> with, sponsored by or endorsed by eRacing-Lab. "eRacing-Lab", "RS ULTIMATE",
+> "RS COMPETITION", "Omni Pod" and related marks belong to their respective
+> owner and are used only to identify the product this project documents. See
+> [`TRADEMARKS.md`](TRADEMARKS.md).
+
+This is a **best-effort reference model**: eRacing-Lab does not publish vendor
+CAD, so the actuators and hardware are parametric blockouts while the
+aluminium extrusion platform follows the published profile drawings closely.
+Everything is an editable build123d model. It was written to answer "what is
+the RS ULTIMATE made of, how do its 40-series aluminium extrusions fit
+together, and how does it adapt to different cockpits?"
+
+- **Aluminium extrusion platform** (from eRacing-Lab's published RS COMPETITION
+  profile drawing): 11 cut 40-series extrusions (A-E) + corner brackets + the
+  countersunk upper-layer fixing holes, footprint **1100 x 1390 mm**, frame
+  height **130 mm** to the D-beam top / **170 mm** to the E-rail top.
+- **Complete mechanical kit**: platform + 4 sliding plates, 4 slick-tyre rings,
+  4 suspension pucks, Omni Pod pivot, pivot bridge, **7 RS actuators**
+  (4 vertical at 80 x 80 x 580 mm + 2 Traction-Loss + 1 Surge) and their
+  mounts: **46 solids, 1100 x 1390 x 780 mm**.
+- **Electronics blockouts**: Thanos AMC controller, 7 servo drivers and power
+  unit (display layout behind the platform; 55 solids in total).
+- **Chassis adaptation**: adjustable vertical-actuator spacing, cockpit
+  presets, fit reports and a chassis reference overlay (section below).
+- **Interactive 3D viewer**: [`docs/index.html`](docs/index.html) (GitHub Pages
+  artifact) with 13 toggleable layers, two finishes, five presets and explode.
+
+## Quick start
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
+
+```powershell
+uv sync
+uv run pytest -q
+uv run python -m rs_ultimate.export
+```
+
+```python
+from rs_ultimate import (
+    RS, build_assembly, build_platform_assembly, build_unique_parts, bom,
+)
+
+platform = build_platform_assembly()          # 19 solids: 11 extrusions + 8 brackets
+kit = build_assembly()                        # 46 solids, 1100 x 1390 x 780 mm
+kit_e = build_assembly(include_electronics=True)   # + controller, 7 drivers, PSU
+parts = build_unique_parts()                  # 20 unique part designs, local frames
+rows = bom()                                  # full BOM
+
+# Adapt to a cockpit: move the vertical actuators (and the pucks/rings under them)
+custom = RS.with_spacing(800.0, 1080.0)       # L-R 800 mm, F-R 1080 mm (validated)
+kit_custom = build_assembly(custom)
+```
+
+Assembly frame: **+X** across the platform (right), **+Y** toward the rear of
+the cockpit (front = -Y), **+Z** up; origin at the centre of the bottom layer's
+underside on the ground.
+
+## The aluminium extrusion platform
+
+From the official **RS COMPETITION "Aluminum Profile requirement"** drawing
+(also linked from the RS ULTIMATE product page):
+
+| Mark | Profile | Length | Qty | Layer | Role |
+|---|---|---|---:|---|---|
+| A | `40120` (40 x 120) | 1100 mm | 4 | bottom | Front and rear sleds: two beams, 40 mm gap (280 mm deep sleds) |
+| B | `40160` (40 x 160) | 500 mm | 1 | bottom | Centre crossmember between the C rails |
+| C | `4080` (80 x 40) | 830 mm | 2 | bottom | Longitudinal rails, 500 mm clear gap |
+| D | `40160` (40 x 160) | 930 mm | 2 | upper | Cross beams, 900 mm clear gap |
+| E | `4080` (80 x 40) | 1220 mm | 2 | upper | Longitudinal rails, 420 mm clear gap; 16 countersunk fixing holes |
+| - | corner brackets | - | 8 modelled (12 supplied) | bottom | 8 positions drawn in the official top view |
+
+- Bottom layer: `280 + 830 + 280 = 1390 mm` long, `1100 mm` wide, 40 mm thick.
+- Upper layer: `160 + 900 + 160 = 1220 mm` long (E rails flush with the D-beam
+  ends), `930 mm` wide, 80 mm thick.  E rails sit on the D beams; at each of
+  the four crossings the E rail has four counterbored holes (2 x 2) for direct
+  bolting — the drawing's "pre-drilled countersunk hole for upper layer ...
+  without corner brackets".
+- The 16 upper-layer corner brackets supplied in the pack are not located by
+  any public drawing; they are carried in the BOM only.
+
+Vertical stack (Z, mm): bottom layer 0-40, corner brackets 40-48, sliding
+plates 40-45, slick rings 45-90, D beams 90-130, pivot bridge 122-130, E rails
+130-170, suspension pucks 130-200, vertical actuators 200-780.
+
+### Reusable profiles
+
+`rs_ultimate.profiles` gives four 40-series T-slot profiles with any cut length
+(`extrude_profile(name, length_mm)`; cross-section in XY, length along +Z):
+
+| Profile | Section (mm) | Slots | Section area (mm²) | Used in |
+|---|---|---|---:|---|
+| `4040` | 40 x 40 | 4 | 666.033071 | generic 40-series chassis overlays |
+| `4080` | 80 x 40 | 6 | 1,262.264889 | platform C rails + E rails |
+| `40120` | 120 x 40 | 8 | 1,858.385596 | platform A sleds; TK Racing Pro chassis overlay |
+| `40160` | 160 x 40 | 10 | 2,454.819744 | platform B crossmember + D beams; P1X Pro / TR160 overlays |
+
+All four are members of the same 40-series family (40 mm modules, 2° drop-lock
+faces).  The `40160` section is synthesised from the 4040 module by
+`profile_sections._family_section(4)`; the 2-module call reproduces the 4080
+within 0.03 mm².
+
+## Chassis adaptation
+
+The RS ULTIMATE has no cockpit of its own: the four vertical RS actuators are
+clamped to the cockpit's 40-series base frame and the platform sits under it.
+eRacing-Lab's published requirement for that interface:
+
+- vertical actuators **left-right: 660-830 mm**, **front-rear: 1020-1100 mm**;
+- a cockpit with a **40-series aluminium base frame** (Sim-Lab P1-X Pro /
+  P1-X Ultimate / GT1 / GT2 / TR1; Trak Racer TR160S / TR120S / TR80S; ASR
+  Pro / 4 / 3 / K; DIY frames).
+
+`rs_ultimate.chassis` turns this into parameters and checks:
+
+```python
+from rs_ultimate.chassis import (
+    CHASSIS_PRESETS, ChassisSpec, check_chassis, build_chassis_overlay,
+    build_with_chassis,
+)
+
+report = check_chassis(CHASSIS_PRESETS["tk-racing-pro"])
+report.ok                      # True if there are no errors
+for check in report.checks:    # [ok] / [note] / [warning] / [error]
+    print(check.status, check.name, check.message)
+
+overlay = build_chassis_overlay(CHASSIS_PRESETS["sim-lab-p1x-pro"])
+rs_on_tk = build_with_chassis(CHASSIS_PRESETS["tk-racing-pro"])  # kit + chassis overlay
+```
+
+**Adjustable parameters** (`RSParams` / `ChassisSpec`):
+
+| Parameter | Default | Meaning |
+|---|---:|---|
+| `actuator_spacing_x_mm` | 752 | Left-right vertical actuator spacing. Moves the 4 pucks, slick rings and vertical actuators with it. |
+| `actuator_spacing_y_mm` | 1020 | Front-rear vertical actuator spacing. |
+| `spacer_mm` (`ChassisSpec`) | 0 | Fitted 40 mm universal actuator spacers (0, 40, 80, 120 or 160 mm). |
+| `side_profile`, `cross_profile` | `4040` | 40-series profile of the cockpit base rails / crossmembers. |
+| `rail_centre_x_mm`, `length_mm`, `rail_centre_y_mm` | 280, 1400, 0 | Side-rail centrelines and length in the platform frame. |
+| `crossmember_centres_y_mm` | `()` | Y positions of chassis crossmembers (drawn in the overlay / checked). |
+
+The sliding plates stay bolted to the bottom-layer A sleds; the slick rings
+travel across them.  The model's realisable ranges (keeping the Ø104 puck and
+slick ring on the D beam, clear of the E rails and on the sliding plate) are:
+
+| Axis | eRacing-Lab spec | This model's geometry | Effective range |
+|---|---|---|---|
+| L-R (`x`) | 660-830 mm | 684-826 mm | **684-826 mm** |
+| F-R (`y`) | 1020-1100 mm | 1004-1116 mm | **1020-1100 mm** |
+
+eRacing-Lab's 660-830 mm L-R range is wider than this reference geometry can
+realise at the 660 mm extreme: there the Ø104 suspension puck would overlap
+the E-rail outer face (X = 290 mm).  `RS.with_spacing(660, 1040)` raises a
+`ValueError` explaining this; `check_chassis()` reports it as an error with
+the realisable range.  If you need 660-690 mm, plan to move the slick
+hardware or trim the platform geometry — the parameters are there.
+
+**Presets** (`CHASSIS_PRESETS`):
+
+| Key | Cockpit | Side rail | Rail centres (X) | Length | Crossmembers | Source |
+|---|---|---|---:|---:|---|---|
+| `generic-40-series` | Template DIY frame | 4040 | ±280 mm (600 wide) | 1400 mm | 3 (4040) | template values, edit to suit |
+| `tk-racing-pro` | TK Racing Pro / Elite / Fortney `sim-rig` | 40120 | ±270 mm (580 wide) | 1450 mm | 3 (40120) at Y -705 / -255 / +705 | Fortney `tk-racing-pro` reference CAD |
+| `sim-lab-p1x-pro` | Sim-Lab P1X Pro | 40160 | ±270 mm (580 wide) | 1350 mm | not published | Sim-Lab published dimensions (1350 x 580 mm, 160 x 40 base) |
+| `trak-racer-tr160` | Trak Racer TR160 / TR160S | 40160 | ±270 mm (580 wide) | 1400 mm | not published | Trak Racer 160 x 40 base, 580 x 1400 mm |
+
+**Fit checks** (`check_chassis(spec)` / `check_all_presets()`):
+
+1. actuator spacing against eRacing-Lab's published range and the platform's
+   realisable range;
+2. clearance between the 80 mm actuator body (and 84 mm mount block) and the
+   outer face of each side rail, plus how many 40 mm universal spacers the
+   gap suggests (e.g. the TK Racing Pro leaves 46 mm → one 40 mm spacer);
+3. whether the side rails run past all four actuator corners;
+4. whether the chassis side rails sit over the platform's E rails
+   (X 210-290 mm) so the cockpit is supported;
+5. chassis length vs the 1390 mm platform;
+6. crossmember placement inside the rails;
+7. warnings for invalid spacer stacks (not a multiple of 40 mm, or thicker
+   than the available gap).
+
+Committed results live in `exports/chassis/` (`<preset>-fit.json`,
+`<preset>-overlay.step`, `tk-racing-pro-on-platform.step`,
+`chassis-fits.json`).  All four presets pass at their default spacing.
+
+**Adding a cockpit**: copy a preset's `ChassisSpec` in `src/rs_ultimate/chassis.py`
+with your rail profile, centreline, length, crossmembers and actuator spacing,
+then run `check_chassis()` and (optionally) `uv run python -m rs_ultimate.export`.
+
+## What the kit contains
+
+| Part key | Qty modelled | Basis |
+|---|---:|---|
+| `extrusion-40120-1100`, `extrusion-40160-500`, `extrusion-4080-830`, `extrusion-40160-930`, `extrusion-4080-1220` | 4, 1, 2, 2, 2 | official profile drawing (A-E) |
+| `corner-bracket` | 8 (12 supplied) | drawn positions; flat triangular gusset, approximate shape |
+| `sliding-plate` | 4 | approx. 530 x 259 x 5 mm, R55/R25 corners, 8 holes |
+| `slick-tire` | 4 | approx. Ø104 flange / Ø90 body / Ø40 bore, 45 mm tall |
+| `suspension-puck` | 4 | approx. Ø104 x 70 mm damper body, rod socket, 4 bolts |
+| `omni-pod` | 1 | approx. end blocks, 2 carbon rods, carriage, pivot post |
+| `pivot-bridge` | 1 | approx. 460 x 120 x 8 mm plate, Ø40 pivot bore |
+| `rs-actuator-vertical` | 4 | clean-room 80 x 80 x 580 mm blockout, conical rod foot |
+| `rs-actuator-horizontal` | 3 | same actuator with rod-end eyelet (2 TL + 1 Surge) |
+| `tl-clevis`, `tl-saddle` | 2, 2 | TL rod-end clevises on the E rails; motor-end cradles on the C rails |
+| `surge-clevis`, `surge-riser` | 1, 1 | rod-end clevis on the front D beam; motor-end riser on B |
+| `amc-controller`, `servo-driver`, `power-unit` | 1, 7, 1 | electronics blockouts (display layout) |
+
+Published actuator data used: 80 x 80 x 580 mm, 7.3 kg, 150 mm stroke, 250 mm/s,
+80 mm flange 750 W servo, 180 kg vertical / 80 kg horizontal push-pull,
+haptics 0-300 Hz, 110-220 V.  Suspension puck centres default to the published
+**752 x 1020 mm** (rear / side views of the RS COMPETITION dimension drawing).
+
+## Fidelity and caveats
+
+**From eRacing-Lab's drawings / product data:** extrusion schedule A-E and
+lengths, 1100 x 1390 mm footprint, 130 mm height (D top) / 170 mm (E top),
+752 x 1020 mm default puck centres, E-to-D countersunk hole placement
+(approximate 2 x 2 pattern), actuator envelope, chassis compatibility ranges.
+
+**Approximate — visualisation only, not for fabrication:**
+
+- RS actuators are clean-room parametric blockouts (no vendor STEP exists
+  publicly; no openly licensed SFX-100/150 full-actuator CAD could be vendored
+  — GrabCAD's SFX-100 model is SolidWorks-only and login-gated, SimFeedback
+  publishes STL prints only, and eRacing-Lab's RS actuators are their own
+  80 x 80 x 580 mm design rather than literal SFX-150s).
+- Slick hardware, Omni Pod, pivot bridge, corner brackets and mounts are
+  simplified shapes measured from renders.
+- Horizontal actuator placement is reconstructed from renders: TL actuators
+  along X at Y = ±255 mm between the bottom layer and E rails; surge actuator
+  along Y on the centreline at Z = 172 mm passing over the D beams and pivot
+  bridge, with modelled clevis and riser.
+- Electronics are box-level blockouts in a display layout; cables, bolts and
+  T-nuts (139 M8 fasteners per kit) are not modelled.
+- The vertical actuators are shown standing on the suspension pucks at the
+  platform corners; in a real installation their bodies are clamped to the
+  cockpit frame (the chassis overlay shows where that frame sits).
+- Chassis presets for P1X Pro / TR160 use published overall base dimensions
+  only; crossmember positions are not published and are left empty.
+- "Red on Black" and "All Black" share geometry; only viewer colours differ.
+
+One small intended overlap remains: the Ø10 trunnion pin of the surge riser
+passes through the surge motor-mount block (hidden inside it).
+
+## Exports
+
+| File | What it is |
+|---|---|
+| `exports/rs-ultimate-platform.step` | Aluminium extrusion platform only: 19 solids (11 extrusions + 8 brackets) |
+| `exports/rs-ultimate.step` | Complete mechanical kit: 46 solids, 1100 x 1390 x 780 mm |
+| `exports/rs-ultimate-with-electronics.step` | Mechanical kit + controller, 7 drivers, power unit: 55 solids |
+| `exports/parts/<part-key>.step` | One STEP per unique part design (20 files) |
+| `exports/chassis/<preset>-overlay.step` | Cockpit base-frame reference overlay(s) on the upper layer |
+| `exports/chassis/<preset>-fit.json` | Per-preset fit report |
+| `exports/chassis/tk-racing-pro-on-platform.step` | RS platform + TK Racing Pro chassis overlay (51 solids) |
+| `exports/chassis/chassis-fits.json` | All preset fit reports |
+| `exports/metrics.json`, `exports/bom.json` | Volumes, envelopes, spacing limits, BOM |
+| `exports/rs-ultimate-viewer.html`, `docs/index.html` | Self-contained interactive viewer (same page) |
+| `models/rs-ultimate-red-black.glb`, `models/rs-ultimate-all-black.glb` | Viewer colourway GLBs (13 nodes) |
+| `viewer.json` | Viewer manifest (2 finishes, 13 layers each, 5 presets) |
+
+Regenerate exports and the viewer:
+
+```powershell
+uv run python -m rs_ultimate.export
+uv run python tools/generate_viewer.py
+python ../hardware-viewer/tools/build_viewer.py viewer.json
+```
+
+`exports/` is committed; the `CAD` workflow reruns `python -m rs_ultimate.export`
+and fails if the committed STEP or JSON files are stale.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `src/rs_ultimate/params.py` | Dimensions, published profile schedule, actuator-spacing validation |
+| `src/rs_ultimate/profiles.py`, `profile_sections.py` | 4040 / 4080 / 40120 / 40160 builders and 2-D sections |
+| `src/rs_ultimate/parts.py` | Non-extrusion part builders (brackets, plates, rings, pucks, Omni Pod, actuators, mounts, electronics) |
+| `src/rs_ultimate/model.py` | Platform and full-kit placement, assemblies, unique parts, BOM |
+| `src/rs_ultimate/chassis.py` | `ChassisSpec`, cockpit presets, fit checks, chassis overlay |
+| `src/rs_ultimate/export.py` | Regenerates `exports/` |
+| `tools/generate_viewer.py` | Builds the GLB colourways and `viewer.json` |
+| `tests/` | Profile, assembly, chassis-fit, viewer and export checks |
+| `docs/RS_ULTIMATE_RESEARCH.md` | Product research, published dimensions, sources, assumptions |
+| `docs/index.html` | Built self-contained viewer page (GitHub Pages artifact) |
+| `exports/`, `models/`, `viewer.json` | Generated deliverables |
+
+## Licensing
+
+Mixed-license repository following Fortney Manufacturing LLC policy:
+
+- Original CAD reconstruction and outputs (`exports/`, `models/`, geometry
+  source `src/rs_ultimate/` except `export.py`): **CERN-OHL-S-2.0** (`LICENSE`,
+  `LICENSES/CERN-OHL-S-2.0.txt`).  The underlying eRacing-Lab design is not
+  owned by Fortney Manufacturing LLC; see [`NOTICE`](NOTICE),
+  [`TRADEMARKS.md`](TRADEMARKS.md) and
+  [`COMMERCIAL_LICENSING.md`](COMMERCIAL_LICENSING.md).
+- Python software (`export.py`, `tools/`, tests, workflows): **GPL-3.0-only**
+  (`LICENSES/GPL-3.0-only.txt`).
+- Documentation (`README.md`, policy documents, `docs/RS_ULTIMATE_RESEARCH.md`):
+  **CC-BY-SA-4.0** (`LICENSES/CC-BY-SA-4.0.txt`).
+
+See [`GOVERNANCE.md`](GOVERNANCE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md),
+[`SECURITY.md`](SECURITY.md) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

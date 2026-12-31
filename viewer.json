@@ -1,0 +1,553 @@
+{
+  "schema": "fortney.hardware-viewer/v1",
+  "page": {
+    "title": "eRacing-Lab RS ULTIMATE Gen 2 - Interactive Reference | FortneyMFG",
+    "eyebrow": [
+      "Open reference",
+      "build123d",
+      "CERN-OHL-S-2.0"
+    ],
+    "kicker": "ERACING-LAB / RS ULTIMATE GEN 2",
+    "heading_html": "eRacing-Lab <span>RS ULTIMATE Gen 2</span>",
+    "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Toggle any layer, compare the Red on Black and All Black finishes, show the TK Racing Pro chassis overlay, and try the Explode slider.",
+    "specs": [
+      {
+        "label": "Platform",
+        "value": "1100 &times; 1390 &times; 170 mm &middot; 11 extrusions"
+      },
+      {
+        "label": "Full kit",
+        "value": "1100 &times; 1390 &times; 780 mm &middot; 46 bodies"
+      },
+      {
+        "label": "Profiles",
+        "value": "40120 &times; 4 &middot; 40160 &times; 3 &middot; 4080 &times; 4"
+      },
+      {
+        "label": "Chassis fit",
+        "value": "actuators 684-826 &times; 1020-1100 mm"
+      }
+    ],
+    "hints": [
+      "Drag to orbit",
+      "Scroll to zoom",
+      "Toggle layers in the sidebar",
+      "Slide Explode for a lifted view"
+    ],
+    "mark_html": "FortneyMFG <span class=\"sep\">/</span> RS ULTIMATE Gen 2",
+    "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
+    "count_noun": "bodies visible",
+    "stage_badge": "eRacing-Lab RS ULTIMATE Gen 2 / build123d / open reference"
+  },
+  "controls": [
+    {
+      "id": "finish",
+      "type": "select",
+      "label": "Finish",
+      "section": "Finish",
+      "wide": true,
+      "default": "red-black",
+      "options": [
+        {
+          "value": "red-black",
+          "label": "Red on Black - Black anodised profiles, red hardware",
+          "code": "RED-BLK"
+        },
+        {
+          "value": "all-black",
+          "label": "All Black - Black anodised profiles and hardware",
+          "code": "ALL-BLK"
+        }
+      ]
+    },
+    {
+      "id": "show_bottom_frame",
+      "type": "checkbox",
+      "label": "Bottom layer - A 40120 x 4, B 40160, C 4080 x 2",
+      "section": "Aluminium extrusion platform",
+      "default": true
+    },
+    {
+      "id": "show_upper_frame",
+      "type": "checkbox",
+      "label": "Upper layer - D 40160 x 2, E 4080 x 2 (drilled)",
+      "section": "Aluminium extrusion platform",
+      "default": true
+    },
+    {
+      "id": "show_corner_brackets",
+      "type": "checkbox",
+      "label": "Corner brackets - 8 modelled of 12 supplied",
+      "section": "Aluminium extrusion platform",
+      "default": true
+    },
+    {
+      "id": "show_sliding_plates",
+      "type": "checkbox",
+      "label": "Slick Tire sliding plates - 4",
+      "section": "RS COMPETITION hardware (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_slick_tires",
+      "type": "checkbox",
+      "label": "Slick Tire polymer rings - 4 (follow actuator spacing)",
+      "section": "RS COMPETITION hardware (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_suspension_pucks",
+      "type": "checkbox",
+      "label": "Hard/soft suspension pucks - 4 (follow actuator spacing)",
+      "section": "RS COMPETITION hardware (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_omni_pod",
+      "type": "checkbox",
+      "label": "Omni Pod centre pivot / lateral slide",
+      "section": "RS COMPETITION hardware (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_pivot_bridge",
+      "type": "checkbox",
+      "label": "Pivot bridge plate under the E rails",
+      "section": "RS COMPETITION hardware (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_vertical_actuators",
+      "type": "checkbox",
+      "label": "4 x vertical RS actuators, 80 x 80 x 580 mm (follow actuator spacing)",
+      "section": "Actuators & mounts (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_horizontal_actuators",
+      "type": "checkbox",
+      "label": "2 x TL + 1 x Surge RS actuator",
+      "section": "Actuators & mounts (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_actuator_mounts",
+      "type": "checkbox",
+      "label": "TL clevises + saddles, surge clevis + riser",
+      "section": "Actuators & mounts (approx.)",
+      "default": true
+    },
+    {
+      "id": "show_electronics",
+      "type": "checkbox",
+      "label": "Thanos AMC controller, 7 x servo drivers, power unit",
+      "section": "Kit electronics (display layout)",
+      "default": false
+    },
+    {
+      "id": "show_chassis_overlay",
+      "type": "checkbox",
+      "label": "TK Racing Pro base frame (580 x 1450, 40120) sitting on the E rails",
+      "section": "Chassis reference overlay",
+      "default": false
+    }
+  ],
+  "layers": [
+    {
+      "id": "bottom_frame_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "bottom_frame",
+      "when": {
+        "finish": "red-black",
+        "show_bottom_frame": true
+      },
+      "explode": 0.0
+    },
+    {
+      "id": "upper_frame_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "upper_frame",
+      "when": {
+        "finish": "red-black",
+        "show_upper_frame": true
+      },
+      "explode": 0.35
+    },
+    {
+      "id": "corner_brackets_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "corner_brackets",
+      "when": {
+        "finish": "red-black",
+        "show_corner_brackets": true
+      },
+      "explode": 0.1
+    },
+    {
+      "id": "sliding_plates_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "sliding_plates",
+      "when": {
+        "finish": "red-black",
+        "show_sliding_plates": true
+      },
+      "explode": 0.2
+    },
+    {
+      "id": "slick_tires_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "slick_tires",
+      "when": {
+        "finish": "red-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25
+    },
+    {
+      "id": "suspension_pucks_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "suspension_pucks",
+      "when": {
+        "finish": "red-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45
+    },
+    {
+      "id": "omni_pod_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "omni_pod",
+      "when": {
+        "finish": "red-black",
+        "show_omni_pod": true
+      },
+      "explode": 0.15
+    },
+    {
+      "id": "pivot_bridge_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "pivot_bridge",
+      "when": {
+        "finish": "red-black",
+        "show_pivot_bridge": true
+      },
+      "explode": 0.3
+    },
+    {
+      "id": "vertical_actuators_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuators",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuators": true
+      },
+      "explode": 0.95
+    },
+    {
+      "id": "horizontal_actuators_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "horizontal_actuators",
+      "when": {
+        "finish": "red-black",
+        "show_horizontal_actuators": true
+      },
+      "explode": 0.55
+    },
+    {
+      "id": "actuator_mounts_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "actuator_mounts",
+      "when": {
+        "finish": "red-black",
+        "show_actuator_mounts": true
+      },
+      "explode": 0.5
+    },
+    {
+      "id": "electronics_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "electronics",
+      "when": {
+        "finish": "red-black",
+        "show_electronics": true
+      },
+      "explode": 0.2
+    },
+    {
+      "id": "chassis_overlay_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "chassis_overlay",
+      "when": {
+        "finish": "red-black",
+        "show_chassis_overlay": true
+      },
+      "explode": 1.25
+    },
+    {
+      "id": "bottom_frame_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "bottom_frame",
+      "when": {
+        "finish": "all-black",
+        "show_bottom_frame": true
+      },
+      "explode": 0.0
+    },
+    {
+      "id": "upper_frame_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "upper_frame",
+      "when": {
+        "finish": "all-black",
+        "show_upper_frame": true
+      },
+      "explode": 0.35
+    },
+    {
+      "id": "corner_brackets_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "corner_brackets",
+      "when": {
+        "finish": "all-black",
+        "show_corner_brackets": true
+      },
+      "explode": 0.1
+    },
+    {
+      "id": "sliding_plates_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "sliding_plates",
+      "when": {
+        "finish": "all-black",
+        "show_sliding_plates": true
+      },
+      "explode": 0.2
+    },
+    {
+      "id": "slick_tires_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "slick_tires",
+      "when": {
+        "finish": "all-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25
+    },
+    {
+      "id": "suspension_pucks_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "suspension_pucks",
+      "when": {
+        "finish": "all-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45
+    },
+    {
+      "id": "omni_pod_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "omni_pod",
+      "when": {
+        "finish": "all-black",
+        "show_omni_pod": true
+      },
+      "explode": 0.15
+    },
+    {
+      "id": "pivot_bridge_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "pivot_bridge",
+      "when": {
+        "finish": "all-black",
+        "show_pivot_bridge": true
+      },
+      "explode": 0.3
+    },
+    {
+      "id": "vertical_actuators_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuators",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuators": true
+      },
+      "explode": 0.95
+    },
+    {
+      "id": "horizontal_actuators_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "horizontal_actuators",
+      "when": {
+        "finish": "all-black",
+        "show_horizontal_actuators": true
+      },
+      "explode": 0.55
+    },
+    {
+      "id": "actuator_mounts_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "actuator_mounts",
+      "when": {
+        "finish": "all-black",
+        "show_actuator_mounts": true
+      },
+      "explode": 0.5
+    },
+    {
+      "id": "electronics_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "electronics",
+      "when": {
+        "finish": "all-black",
+        "show_electronics": true
+      },
+      "explode": 0.2
+    },
+    {
+      "id": "chassis_overlay_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "chassis_overlay",
+      "when": {
+        "finish": "all-black",
+        "show_chassis_overlay": true
+      },
+      "explode": 1.25
+    }
+  ],
+  "presets": [
+    {
+      "id": "full-red-black",
+      "label": "RS ULTIMATE - Red on Black",
+      "description": "Complete mechanical kit: extrusion platform, slick hardware, Omni Pod, 7 actuators and mounts.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": false
+      }
+    },
+    {
+      "id": "full-all-black",
+      "label": "RS ULTIMATE - All Black",
+      "description": "Same full mechanical kit in the All Black finish option.",
+      "view": "iso",
+      "controls": {
+        "finish": "all-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": false
+      }
+    },
+    {
+      "id": "extrusion-platform",
+      "label": "Aluminium extrusion platform only",
+      "description": "Just the 11 cut 40-series extrusions (A-E) and the 8 located corner brackets.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": false,
+        "show_slick_tires": false,
+        "show_suspension_pucks": false,
+        "show_omni_pod": false,
+        "show_pivot_bridge": false,
+        "show_vertical_actuators": false,
+        "show_horizontal_actuators": false,
+        "show_actuator_mounts": false,
+        "show_electronics": false,
+        "show_chassis_overlay": false
+      }
+    },
+    {
+      "id": "on-tk-racing-pro",
+      "label": "On a TK Racing Pro chassis",
+      "description": "Full mechanical kit with the TK Racing Pro base frame (40120, 580 x 1450 mm) as a blue reference overlay on the E rails.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": true
+      }
+    },
+    {
+      "id": "everything",
+      "label": "Everything incl. electronics",
+      "description": "Full kit plus the electronics display layout (controller, 7 drivers, power unit) behind the platform.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": true,
+        "show_chassis_overlay": true
+      }
+    }
+  ],
+  "explode": {
+    "enabled": true,
+    "max_mm": 420,
+    "label": "Explode"
+  },
+  "camera": {
+    "fov": 32,
+    "default_view": "iso",
+    "view_order": [
+      "iso",
+      "front",
+      "top",
+      "side"
+    ],
+    "auto_fit_controls": true,
+    "zoom_min_m": 0.05,
+    "zoom_max_m": 8.0
+  },
+  "build": {
+    "outputs": [
+      "docs/index.html",
+      "exports/rs-ultimate-viewer.html"
+    ]
+  }
+}

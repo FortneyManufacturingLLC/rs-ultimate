@@ -1,0 +1,42 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+eRacing-Lab RS ULTIMATE Gen 2 — Open-Source Reference CAD
+Copyright (c) 2026 Fortney Manufacturing LLC
+
+This repository is an unofficial community reconstruction / reference model of
+the eRacing-Lab RS ULTIMATE Gen 2 6DOF motion platform (RS COMPETITION
+aluminium profile platform, RS-series actuators, Omni Pod, slick hardware and
+electronics). It is not affiliated with, sponsored by, or endorsed by
+eRacing-Lab.
+
+Original work in this repository (build123d reconstruction, profile sections,
+chassis-adaptation logic, part models, STEP exports, viewer assets and
+documentation) is Copyright (c) 2026 Fortney Manufacturing LLC and is licensed
+as described in README.md and the files in LICENSES/. The underlying
+eRacing-Lab product design is not owned by Fortney Manufacturing LLC. No
+alternative commercial license is currently offered (see
+COMMERCIAL_LICENSING.md).
+
+First-party material (owned or controlled by Fortney Manufacturing LLC):
+  - CAD reconstruction and outputs - exports/ (STEP, metrics, BOM, chassis fit
+    reports, viewer HTML), the viewer GLB assets (models/), the geometry source
+    (src/rs_ultimate/model.py, params.py, profiles.py, profile_sections.py,
+    parts.py, chassis.py) and the research notes
+    (docs/RS_ULTIMATE_RESEARCH.md):
+        CERN-OHL-S-2.0  (LICENSE, LICENSES/CERN-OHL-S-2.0.txt)
+  - Viewer manifest and viewer page configuration (viewer.json, tools/):
+        GPL-3.0-only    (LICENSES/GPL-3.0-only.txt)
+  - Python software - src/rs_ultimate/export.py and other scripts, tests/ and
+    workflows:
+        GPL-3.0-only    (LICENSES/GPL-3.0-only.txt)
+  - Documentation - README.md, this file and the other policy documents:
+        CC-BY-SA-4.0    (LICENSES/CC-BY-SA-4.0.txt)
+  - Names, logos and brand assets:
+        All rights reserved (TRADEMARKS.md)
+
+Trademarks: eRacing-Lab, RS ULTIMATE, RS COMPETITION, RS MEGA+, RS SOLO,
+Omni Pod, Slick Pod and Slick Tire are names/marks of their respective owner.
+No trademark rights are granted by this repository.
+
+Third-party tools and dependencies (fortney-cad, build123d, OCP/OpenCascade,
+hardware-viewer, pytest and others) are consumed as tools and are not bundled
+or relicensed here. See THIRD_PARTY_NOTICES.md.

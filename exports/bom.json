@@ -1,0 +1,142 @@
+[
+  {
+    "category": "actuators",
+    "material": "RS series linear actuator, 150 mm stroke (100 mm used), 80 x 80 x 580 mm",
+    "modelled": 3,
+    "part": "rs-actuator-horizontal",
+    "quantity": 3
+  },
+  {
+    "category": "actuators",
+    "material": "RS series linear actuator, 150 mm stroke, 80 x 80 x 580 mm",
+    "modelled": 4,
+    "part": "rs-actuator-vertical",
+    "quantity": 4
+  },
+  {
+    "category": "bottom",
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion, black anodised",
+    "modelled": 4,
+    "part": "extrusion-40120-1100",
+    "quantity": 4
+  },
+  {
+    "category": "bottom",
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion, black anodised",
+    "modelled": 1,
+    "part": "extrusion-40160-500",
+    "quantity": 1
+  },
+  {
+    "category": "bottom",
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion, black anodised",
+    "modelled": 2,
+    "part": "extrusion-4080-830",
+    "quantity": 2
+  },
+  {
+    "category": "brackets",
+    "material": "Aluminium corner bracket, red anodised (8 located from the top-view drawing, 4 supplied spare/hidden)",
+    "modelled": 8,
+    "part": "corner-bracket",
+    "quantity": 12
+  },
+  {
+    "category": "electronics",
+    "material": "Thanos AMC 7-channel motion controller (blockout)",
+    "modelled": 1,
+    "part": "amc-controller",
+    "quantity": 1
+  },
+  {
+    "category": "electronics",
+    "material": "Power supply unit (blockout)",
+    "modelled": 1,
+    "part": "power-unit",
+    "quantity": 1
+  },
+  {
+    "category": "electronics",
+    "material": "AASD-15A class AC servo driver (blockout)",
+    "modelled": 7,
+    "part": "servo-driver",
+    "quantity": 7
+  },
+  {
+    "category": "mechanics",
+    "material": "Billet aluminium + carbon rods (approx.)",
+    "modelled": 1,
+    "part": "omni-pod",
+    "quantity": 1
+  },
+  {
+    "category": "mechanics",
+    "material": "Aluminium plate, black anodised (approx.)",
+    "modelled": 1,
+    "part": "pivot-bridge",
+    "quantity": 1
+  },
+  {
+    "category": "mounts",
+    "material": "Aluminium clevis bracket on the front D beam (approx.)",
+    "modelled": 1,
+    "part": "surge-clevis",
+    "quantity": 1
+  },
+  {
+    "category": "mounts",
+    "material": "Aluminium riser bracket on the B crossmember (approx.)",
+    "modelled": 1,
+    "part": "surge-riser",
+    "quantity": 1
+  },
+  {
+    "category": "mounts",
+    "material": "Steel/derlin rod-end clevis (approx.)",
+    "modelled": 2,
+    "part": "tl-clevis",
+    "quantity": 2
+  },
+  {
+    "category": "mounts",
+    "material": "Aluminium saddle bracket, black anodised (approx.)",
+    "modelled": 2,
+    "part": "tl-saddle",
+    "quantity": 2
+  },
+  {
+    "category": "slick",
+    "material": "Polymer slick tyre ring (approx.)",
+    "modelled": 4,
+    "part": "slick-tire",
+    "quantity": 4
+  },
+  {
+    "category": "slick",
+    "material": "Aluminium sliding plate, silver anodised (approx.)",
+    "modelled": 4,
+    "part": "sliding-plate",
+    "quantity": 4
+  },
+  {
+    "category": "slick",
+    "material": "Aluminium damper body, red anodised / elastomer (approx.)",
+    "modelled": 4,
+    "part": "suspension-puck",
+    "quantity": 4
+  },
+  {
+    "category": "upper",
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion, black anodised",
+    "modelled": 2,
+    "part": "extrusion-40160-930",
+    "quantity": 2
+  },
+  {
+    "category": "upper",
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion, black anodised",
+    "modelled": 2,
+    "part": "extrusion-4080-1220",
+    "quantity": 2
+  }
+]
