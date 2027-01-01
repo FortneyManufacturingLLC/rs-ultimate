@@ -20,7 +20,7 @@ platform corners), with its underside 50 mm above the E-rail tops:
   platform: its side rails (X 0..40 / 540..580, Y 0..1450, rig Z 0..120) run
   alongside the actuator bodies (actuators span rig Z -20..560).  The 50 mm
   gap under the base frame (rig Z 0..-50) clears the highest bottom-assembly
-  part, the surge actuator/mount block top at RS Z 214 (rig Z -6): at the
+  part, the surge actuator/mount block top at RS Z 216 (rig Z -4): at the
   "resting on the E rails" height (offset Z = -170) the rig's middle
   crossmember would cut through the surge actuator by ~49 cm3.  The rig side
   rails sit directly above the E rails' outer bands (RS X +/-250..290, top at
@@ -31,7 +31,7 @@ platform corners), with its underside 50 mm above the E-rail tops:
   side rails with a 46 mm body gap (one eRacing-Lab 40 mm universal spacer);
 * vertical actuators span rig Z -20..560 (RS Z 200..780); the aluminium
   platform spans rig Z -220..-50 and the TL/Surge hardware stays below rig
-  Z -6.  Checked by boolean intersection: no RS body overlaps any TK Racing
+  Z -4.  Checked by boolean intersection: no RS body overlaps any TK Racing
   Pro rig node (rig frame, uprights, wheel mount, side arm, seat rails, PC
   shelf, keyboard/mouse tray, cup/phone holder, monitor stand).
 

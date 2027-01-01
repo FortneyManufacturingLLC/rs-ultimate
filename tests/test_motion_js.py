@@ -65,8 +65,8 @@ EXPECTED_LAYER_CATEGORIES = {
 }
 EXPECTED_MOTION_GROUPS = {
     "upper_frame": "upper",
-    "omni_pod": "upper",
-    "pivot_bridge": "upper",
+    "omni_pod": "centre",  # Slick Pod: sway + yaw, stays put in surge
+    "pivot_bridge": "centre",
     "actuator_upper_mounts": "upper",
     "chassis_overlay": "rig",
     "tl_actuator_rear_body": "tl_rear_body",
@@ -113,7 +113,7 @@ def test_motion_js_config_matches_rs_params() -> None:
     assert cfg["tlEyeX"] == pytest.approx(RS.profiles.e_rail_gap_mm / 2.0 - 42.0)  # 168
     assert cfg["tlAxisZ"] == pytest.approx(RS.tl_axis_z_mm)  # 82
     assert cfg["surgeEyeY"] == pytest.approx(RS.surge_rod_end_y_mm)  # -520
-    assert cfg["surgeAxisZ"] == pytest.approx(RS.surge_axis_z_mm)  # 172
+    assert cfg["surgeAxisZ"] == pytest.approx(RS.surge_axis_z_mm)  # 174
     assert cfg["trunnionZ"] == pytest.approx(RS.actuator_trunnion_z_mm)  # 450
     # adjustable vertical-actuator spacing: defaults and realisable range come from RSParams
     assert cfg["spanXDefault"] == pytest.approx(RS.actuator_spacing_x_mm)
@@ -353,12 +353,24 @@ out.rig_pitch_rear = app(M, [0, 0.2, -0.51]);
 M = m.matrix("rig", pose({ roll: R_MAX }));
 out.rig_roll_right = app(M, [0.376, 0.2, 0]);
 out.rig_roll_left = app(M, [-0.376, 0.2, 0]);
+// centre group (Slick Pod + pivot bridge): sway + yaw only, no surge / heave / pitch / roll
+const ident = (M0) => Array.from(M0).every((v, i) => Math.abs(v - (i % 5 === 0 ? 1 : 0)) < 1e-6);
+out.centre = {
+  surge_noop: ident(m.matrix("centre", pose({ surge: 50 }))),
+  heave_noop: ident(m.matrix("centre", pose({ heave: 75, pitch: 8.4, roll: 11.4 }))),
+  matches_upper_without_surge: Array.from(m.matrix("centre", pose({ sway: 15, surge: -20, yaw: 7 }))).every((v, i) => Math.abs(v - m.matrix("upper", pose({ sway: 15, surge: 0, yaw: 7 }))[i]) < 1e-6),
+  origin_sway_yaw: app(m.matrix("centre", pose({ sway: 20, yaw: 10 })), [0, 0, 0])
+};
 
 // 7. two-piece actuators: cylinder bodies pivot on fixed trunnions, rods follow the upper layer
+out.actuators_neutral_identity = ["tl_rear_body", "tl_rear_rod", "tl_front_body", "tl_front_rod", "surge_body", "surge_rod"].map(g => {
+  const M0 = m.matrix(g, zero());
+  return Array.from(M0).every((v, i) => Math.abs(v - (i % 5 === 0 ? 1 : 0)) < 1e-6);
+});
 const tlTrunnion = [0.282, 0.082, -0.255];   // rear TL trunnion, model (282, 255, 82)
 const tlEye = [-0.168, 0.082, -0.255];       // rear TL rod end, model (-168, 255, 82)
-const surgeTrunnion = [0, 0.172, 0.07];      // model (0, -70, 172)
-const surgeEye = [0, 0.172, 0.52];           // model (0, -520, 172)
+const surgeTrunnion = [0, 0.174, 0.07];      // model (0, -70, 174)
+const surgeEye = [0, 0.174, 0.52];           // model (0, -520, 174)
 out.actuators = {};
 out.actuators.tl_neutral = [app(m.matrix("tl_rear_body", zero()), tlTrunnion), app(m.matrix("tl_rear_rod", zero()), tlEye)];
 const sway40 = pose({ sway: 40 });
@@ -377,6 +389,19 @@ for (const [grp, eye] of [["tl_rear_rod", tlEye], ["tl_front_rod", [0.168, 0.082
 out.actuators.sway40_strokes = m.strokes(sway40);
 out.actuators.surge40_strokes = m.strokes(surge40);
 out.actuators.combo_strokes = m.strokes(combo);
+// body front cap centre and the rod at local z = 118 + extension must coincide under a
+// lateral offset (proves the pieces are collinear and not flipped); sway 40 pushes the
+// surge eye sideways so the surge actuator swings in plan and extends by ~1.77 mm.
+const sway40strokes = m.strokes(sway40);
+const extSurge = sway40strokes.surge;
+const bodyCapNeutral = [0, 0.174, 0.520 - 0.118];                       // model (0, -402, 174)
+const rodPointNeutral = [0, 0.174, 0.520 - (0.118 + extSurge / 1000)];  // model (0, -402+ext, 174)
+out.actuators.surge_sway40_bodycap = app(m.matrix("surge_body", sway40), bodyCapNeutral);
+out.actuators.surge_sway40_rodpt = app(m.matrix("surge_rod", sway40), rodPointNeutral);
+out.actuators.surge_sway40_ext = +extSurge.toFixed(4);
+const sway12 = pose({ sway: 12 });
+const sway12strokes = m.strokes(sway12);
+out.actuators.sway12_strokes = { tlRear: +sway12strokes.tlRear.toFixed(4), tlFront: +sway12strokes.tlFront.toFixed(4) };
 // horizontal actuator matrices do not depend on the vertical-actuator spacing
 const same = (a, b) => a.length === b.length && Array.from(a).every((v, i) => Math.abs(v - b[i]) < 1e-12);
 out.horizontal_spacing_independent =
@@ -504,9 +529,22 @@ console.log(JSON.stringify(out));
     assert res["rig_pitch_rear"][1] == pytest.approx(0.2 - 0.51 * math.sin(math.radians(8.4)), abs=1e-4)
     assert res["rig_roll_right"][1] == pytest.approx(0.2 - 0.376 * math.sin(math.radians(11.4)), abs=1e-4)
     assert res["rig_roll_left"][1] == pytest.approx(0.2 + 0.376 * math.sin(math.radians(11.4)), abs=1e-4)
+    # centre group (Slick Pod + pivot bridge): sway + yaw, never surge/heave/pitch/roll
+    assert res["centre"]["surge_noop"] is True
+    assert res["centre"]["heave_noop"] is True
+    assert res["centre"]["matches_upper_without_surge"] is True
+    assert res["centre"]["origin_sway_yaw"] == pytest.approx([0.02, 0.0, 0.0], abs=1e-6)
 
     # 7. horizontal two-piece actuators
     act = res["actuators"]
+    # at neutral the bodies and rods sit exactly where the CAD places them (no 180-degree flip)
+    assert res["actuators_neutral_identity"] == [True] * 6
+    # body front cap and the rod at local z = 118 + extension coincide while the surge actuator swings
+    assert act["surge_sway40_ext"] == pytest.approx(1.7743, abs=2e-3)
+    assert act["surge_sway40_bodycap"] == pytest.approx(act["surge_sway40_rodpt"], abs=1e-5)
+    # rear TL eye moves toward its trunnion with +sway (compresses), front TL moves away (extends)
+    assert act["sway12_strokes"]["tlRear"] == pytest.approx(-12.0, abs=0.02)
+    assert act["sway12_strokes"]["tlFront"] == pytest.approx(12.0, abs=0.02)
     assert act["tl_neutral"][0] == pytest.approx([0.282, 0.082, -0.255], abs=1e-5)
     assert act["tl_neutral"][1] == pytest.approx([-0.168, 0.082, -0.255], abs=1e-5)
     assert act["tl_body_sway40"] == pytest.approx([0.282, 0.082, -0.255], abs=1e-5)
@@ -514,9 +552,9 @@ console.log(JSON.stringify(out));
     assert act["tl_rod_sway40"] == pytest.approx(act["tl_rod_sway40_expected_upper"], abs=1e-5)
     assert act["sway40_strokes"]["tlFront"] == pytest.approx(40.0, abs=1e-3)
     assert act["sway40_strokes"]["tlRear"] == pytest.approx(-40.0, abs=1e-3)
-    assert act["surge_body_neutral"] == pytest.approx([0.0, 0.172, 0.07], abs=1e-5)
-    assert act["surge_body_surge40"] == pytest.approx([0.0, 0.172, 0.07], abs=1e-5)
-    assert act["surge_rod_surge40"] == pytest.approx([0.0, 0.172, 0.48], abs=1e-5)
+    assert act["surge_body_neutral"] == pytest.approx([0.0, 0.174, 0.07], abs=1e-5)
+    assert act["surge_body_surge40"] == pytest.approx([0.0, 0.174, 0.07], abs=1e-5)
+    assert act["surge_rod_surge40"] == pytest.approx([0.0, 0.174, 0.48], abs=1e-5)
     assert act["surge40_strokes"]["surge"] == pytest.approx(-40.0, abs=1e-3)
     assert act["sway40_strokes"]["surge"] == pytest.approx(1.7743, abs=2e-3)
     for grp in ("tl_rear_rod", "tl_front_rod", "surge_rod"):

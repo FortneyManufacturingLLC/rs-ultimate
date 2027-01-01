@@ -23,13 +23,13 @@
  *     a ball joint in the puck), so there is no kink between rod and body.
  *   2 Traction-Loss actuators: neutral rod end at (-/+168, -/+255, 82) mm, trunnion (motor-mount
  *     centre) 450 mm behind the rod end along the actuator axis; 100 mm working stroke -> +/-50 mm.
- *   1 Surge actuator: neutral rod end at (0, -520, 172) mm, trunnion 450 mm behind, +/-50 mm.
+ *   1 Surge actuator: neutral rod end at (0, -520, 174) mm, trunnion 450 mm behind, +/-50 mm.
  *     The cylinder assembly pivots about its trunnion; the piston rod follows the upper-layer clevis, so
  *     the rod both swings and telescopes while staying collinear with the body.
  *
  * Stroke limits used by constrain() / limits():
  *   vertical corners:  |heave -/+ (spanY/2)*pitch -/+ (spanX/2)*roll| <= 75 mm
- *   horizontal:        ||T_upper(eye_i) - trunnion_i| - 450| <= 50 mm   (exact geometric extension)
+ *   horizontal:        ||T_upper(rod_end_i) - trunnion_i| - 450| <= 50 mm   (exact geometric extension)
  * The pitch / roll slider ranges shrink as the spacing grows (pure-axis travel on the 0.05 deg lattice),
  * so every slider extreme stays feasible and the dragged slider can always follow the pointer.
  */
@@ -41,7 +41,7 @@
     "puckX": 376, "puckY": 510, "pivotZ": 200,
     "verticalStroke": 150, "horizontalStroke": 100, "yawLimitDeg": 10,
     "tlArm": 255, "tlEyeX": 168, "tlAxisZ": 82,
-    "surgeEyeY": -520, "surgeAxisZ": 172, "trunnionZ": 450,
+    "surgeEyeY": -520, "surgeAxisZ": 174, "trunnionZ": 450,
     "spanXDefault": 752, "spanYDefault": 1020,
     "spanXMin": 684, "spanXMax": 826, "spanYMin": 1020, "spanYMax": 1100,
     "pitchStep": 0.05, "rollStep": 0.05
@@ -344,6 +344,16 @@
     const yaw = w[IX.yawW] / ARM;
     return mul(translation(w[IX.sway], w[IX.surge], 0), rotZ(yaw));
   }
+  /**
+   * Slick Pod / pivot bridge at the platform centre: it slides laterally (sway) and pivots about the
+   * vertical centre axis (yaw) with the upper layer, but stays on the B crossmember in fore-aft
+   * position - the upper layer slides fore-aft over the pivot bridge for surge.  Keeping the centre
+   * assembly out of the surge translation also keeps it clear of the fixed surge motor-end riser.
+   */
+  function centreModel(w) {
+    const yaw = w[IX.yawW] / ARM;
+    return mul(translation(w[IX.sway], 0, 0), rotZ(yaw));
+  }
   function rigAngles(w, sp) {
     return {
       heave: w[IX.heave],
@@ -397,8 +407,9 @@
     const l0 = Math.hypot(u0[0], u0[1]);
     u0[0] /= l0; u0[1] /= l0;
     const up = upperModel(w);
-    const bp = applyPoint(up, b0);
-    const d = [bp[0] - a[0], bp[1] - a[1], bp[2] - a[2]];
+    const bp = applyPoint(up, b0);  // horizontal actuator clevises are on the upper layer
+    // direction from the rod end to the trunnion must be +u0 at neutral (identity rotation)
+    const d = [a[0] - bp[0], a[1] - bp[1], a[2] - bp[2]];
     const len = Math.hypot(d[0], d[1], d[2]) || 1;
     const u = [d[0] / len, d[1] / len, d[2] / len];
     const R = rotFromTo(u0, u);
@@ -409,6 +420,7 @@
 
   const GROUPS = {
     upper: (w, sp) => upperModel(w),
+    centre: (w, sp) => centreModel(w),
     rig: (w, sp) => rigModel(w, sp),
     tl_rear_body: (w, sp) => horizontalModels(H_ACT[0], w).body,
     tl_rear_rod: (w, sp) => horizontalModels(H_ACT[0], w).rod,
@@ -426,7 +438,8 @@
 
   /**
    * glTF-space 4x4 matrix (metres, column-major) for a motion group, or null for static groups.
-   *   "upper" / "rig"       whole upper layer / rig (as before, spacing-dependent angles)
+   *   "upper" / "centre" / "rig"   whole upper layer / Slick Pod + pivot bridge / rig
+   *                         (spacing-dependent angles for rig)
    *   "upper_corner_fl..."  slick ring + puck of one corner (spacing + upper motion)
    *   "rig_corner_fl..."    vertical actuator cylinder assembly of one corner (spacing + rig motion)
    *   "rod_fl..."           vertical actuator piston rod of one corner (anchored on the puck, rig rotation)

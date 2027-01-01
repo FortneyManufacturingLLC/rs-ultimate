@@ -259,19 +259,35 @@ clearance for your own cockpit.
     upper-layer clevis and stays collinear with the body, so the rod both
     swings and telescopes.
   - **Upper layer** (`upper` / `upper_corner_*`): D/E rails, **black slick
-    rings**, pucks, Omni Pod, pivot bridge, upper clevises and vertical
-    actuator rods follow surge/sway/yaw; the per-corner nodes add the spacing
-    offset.
+    rings**, pucks, upper clevises and vertical actuator rods follow
+    surge/sway/yaw; the per-corner nodes add the spacing offset.
+  - **Centre** (`centre`): the Slick Pod (Omni Pod) and pivot bridge follow
+    lateral sway and yaw, but stay on the B crossmember in surge — the upper
+    layer slides fore-aft over the pivot bridge.  This also keeps the central
+    pod/bridge clear of the fixed surge motor-end riser.
   - **Rig** (`rig` / `rig_corner_*`): the vertical actuator bodies and the
     `chassis_overlay` base frame additionally follow heave/pitch/roll about the
     actuator-foot plane (Z = 200 mm).
   - **Static:** bottom layer, corner brackets, sliding plates, lower mounts
     (TL saddles, surge riser), electronics.
-- **Simplifications:** the Omni Pod and clevises move rigidly with the upper
-  layer; the vertical foot ball-joint is modelled as a pure rotation about the
-  puck point (the rigid-rig rotation shifts the body foot a few millimetres
-  sideways at full tilt, absorbed by the suspension in reality); the actuators
-  are linear (no motor spin).  Fine for envelope/clearance checks.
+- **Collision allowances (why the centre and mounts clear):** the horizontal
+  actuators swing in plan as the upper layer moves (TL up to ~11°, surge up to
+  ~13°), so their mount blocks sweep ~48 mm around the trunnion: the TL saddle
+  cheeks sit at ±50 mm, the surge riser cheeks at ±52 mm, and the TL/surge
+  clevis forks have a 72 mm gap for the Ø53 conical foot.  The surge actuator
+  axis is at Z 174 mm (body 4 mm and mount block 2 mm above the D beams /
+  pivot bridge top at 130 mm).  The suspension puck has a wide conical seat
+  (Ø24 → Ø44 at the top) so the vertical rod's conical foot can tilt with its
+  cylinder without cutting into the puck.  Checked with boolean intersections
+  over extreme and random poses (only the intentional rod-inside-cylinder
+  overlap remains).
+- **Simplifications:** the Omni Pod and pivot bridge follow sway + yaw only
+  (the real Slick Pod slides on its rods; the upper layer is assumed to slide
+  fore-aft over the bridge pad in surge); the vertical foot ball-joint is
+  modelled as a pure rotation about the puck point (the rigid-rig rotation
+  shifts the body foot a few millimetres sideways at full tilt, absorbed by the
+  suspension in reality); the actuators are linear (no motor spin).  Fine for
+  envelope/clearance checks.
 - **Chassis overlay:** placed at the mounted height (underside 50 mm above the
   E-rail tops, matching `rs_ultimate.attach`).  At that height the TK Racing
   Pro base frame meets the E rails before full pitch/roll — the viewer shows
@@ -318,8 +334,8 @@ by the four vertical RS actuator bodies, whose piston rods stand on the
 suspension pucks at the platform corners: the 80 mm actuator bodies run
 alongside the rig's base side rails with a 46 mm gap (one 40 mm eRacing-Lab
 universal spacer).  The rig base
-frame underside is 50 mm above the platform's E-rail tops, leaving clearance
-for the surge actuator and mount block (top at RS Z 214).  At the lower
+frame underside is 50 mm above the platform's E-rail tops (RS Z 220), leaving
+clearance for the surge actuator and mount block (top at RS Z 216).  At the lower
 "resting on the E rails" height the rig's middle crossmember would cut
 through the surge actuator by ~49 cm3, so the attached position uses the
 50 mm gap.  In X/Y the rig base side rails sit directly above the E rails'
@@ -345,8 +361,8 @@ then run `check_chassis()` and (optionally) `uv run python -m rs_ultimate.export
 | `pivot-bridge` | 1 | approx. 460 x 120 x 8 mm plate, Ø40 pivot bore |
 | `rs-actuator-body` | 7 | the same clean-room RS cylinder assembly on all 7 actuators: front cap, grooved 80 x 80 body, mount block, 80 mm flange motor, rear cap (local Z 118..580 mm) |
 | `rs-actuator-rod` | 7 | the same RS piston rod + conical rubber foot on all 7 actuators, local foot tip at 0, foot Ø53 x 30 mm, Ø16 rod to 215 mm (hides in the body through the stroke) |
-| `tl-clevis`, `tl-saddle` | 2, 2 | TL clevis forks (60 mm gap for the Ø53 foot) on the E rails; motor-end cradles on the C rails |
-| `surge-clevis`, `surge-riser` | 1, 1 | foot-capture clevis fork on the front D beam; motor-end riser on B |
+| `tl-clevis`, `tl-saddle` | 2, 2 | TL clevis forks (72 mm gap for the Ø53 foot) on the E rails; motor-end cradles on the C rails (cheeks at ±50 mm so the block can swing) |
+| `surge-clevis`, `surge-riser` | 1, 1 | foot-capture clevis fork (72 mm gap) on the front D beam; motor-end riser on B (trunnion at Z 174, cheeks at ±52 mm) |
 | `amc-controller`, `servo-driver`, `power-unit` | 1, 7, 1 | electronics blockouts (display layout) |
 
 Published actuator data used: 80 x 80 x 580 mm, 7.3 kg, 150 mm stroke, 250 mm/s,
@@ -372,14 +388,18 @@ lengths, 1100 x 1390 mm footprint, 130 mm height (D top) / 170 mm (E top),
   simplified shapes measured from renders.
 - Horizontal actuator placement is reconstructed from renders: TL actuators
   along X at Y = ±255 mm between the bottom layer and E rails; surge actuator
-  along Y on the centreline at Z = 172 mm passing over the D beams and pivot
-  bridge, with modelled clevis and riser.
+  along Y on the centreline at Z = 174 mm passing over the D beams and pivot
+  bridge (2 mm clearance at the mount block, 4 mm at the body), with modelled
+  clevis and riser.
 - Electronics are box-level blockouts in a display layout; cables, bolts and
   T-nuts (139 M8 fasteners per kit) are not modelled.
 - The vertical actuators are shown with their piston-rod feet seated in the
   suspension pucks at the platform corners; in a real installation their
   cylinder bodies are clamped to the cockpit frame (the chassis overlay shows
   where that frame sits).
+- Horizontal actuator placement is assumed: the surge actuator axis sits at
+  Z 174 mm (2 mm above the pivot bridge / D-beam top for the mount block,
+  4 mm for the body) so it clears the centre hardware through the full stroke.
 - All 7 actuators are the same RS unit (same cylinder assembly and same piston
   rod with conical rubber foot), as shown on eRacing-Lab's RS ULTIMATE / RS
   SOLO renders; the horizontal ones are captured in wide clevis forks rather

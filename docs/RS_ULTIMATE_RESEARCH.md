@@ -151,15 +151,15 @@ Vertical stack (Z, mm):
 | `corner-bracket` | 8 (12 supplied) | official top-view positions; triangular gusset approx. |
 | `sliding-plate` | 4 | approx.: 530 x 259 x 5 mm, R55 outer / R25 inner corners, 8 holes |
 | `slick-tire` | 4 | approx.: Ø104 flange, Ø90 body, Ø40 bore, 45 mm tall, 2 relief grooves |
-| `suspension-puck` | 4 | approx.: Ø104 x 70 mm revolved damper body, socket + 4 bolts |
+| `suspension-puck` | 4 | approx.: Ø104 x 70 mm revolved damper body, socket with wide conical seat (Ø24 to Ø44 at the top, lets the tilted rod foot rock) + 4 bolts |
 | `omni-pod` | 1 | approx.: two end blocks, two Ø14 carbon rods, carriage, Ø30 pivot post |
 | `pivot-bridge` | 1 | approx.: 460 x 120 x 8 mm plate with Ø40 pivot bore + 8 holes |
 | `rs-actuator-body` | 7 | the same clean-room RS cylinder assembly on all 7 actuators (front cap, grooved 80 x 80 body, motor-mount block, 80 mm flange servo motor, rear cap), local Z 118 - 580 mm; 4 vertical + 2 TL + 1 surge |
 | `rs-actuator-rod` | 7 | the same clean-room RS piston rod + conical foot (Ø53 x 30 mm) on all 7 actuators, local Z 0 - 215 mm (the vendor renders show every actuator with this foot; the horizontal ones capture it in their clevises) |
-| `tl-clevis` | 2 | wide clevis forks (60 mm gap) capturing the conical foot, E-rail inner faces |
-| `tl-saddle` | 2 | motor-mount cradles on the C-rail tops |
-| `surge-clevis` | 1 | wide clevis fork capturing the conical foot, front D beam |
-| `surge-riser` | 1 | motor-mount cradle on the B crossmember |
+| `tl-clevis` | 2 | wide clevis forks (72 mm gap for the swinging Ø53 foot) capturing the conical foot, E-rail inner faces |
+| `tl-saddle` | 2 | motor-mount cradles on the C-rail tops (cheek faces ±50 mm so the 84 mm block can swing ~11 deg in plan) |
+| `surge-clevis` | 1 | wide clevis fork (72 mm gap) capturing the conical foot, front D beam |
+| `surge-riser` | 1 | motor-mount cradle on the B crossmember (trunnion at world Z 174, cheek faces ±52 mm for the ~13 deg plan swing) |
 | `amc-controller` | 1 | blockout: Thanos AMC, 240 x 150 x 62 mm, 7 D-sub connectors, LCD, knob, keys |
 | `servo-driver` | 7 | blockout: AASD-15A class, 110 x 62 x 160 mm + heatsink fins |
 | `power-unit` | 1 | blockout: 215 x 115 x 50 mm with fan recess + terminals |
@@ -185,8 +185,9 @@ part clear of the extrusions (checked with boolean intersections):
   C rails (X = +/-268) on the modelled saddle brackets; their rod ends pivot in
   clevises on the E-rail inner faces at X = +/-210.
 - **Surge actuator (1)**: along Y on the centreline between the E rails
-  (420 mm clear gap), axis Z = 172 mm so it passes 2 mm above the D beams and
-  the pivot bridge.  Rod end at Y = -520 mm (conical foot captured in the clevis on the front D beam);
+  (420 mm clear gap), axis Z = 174 mm so the 80 mm body passes 4 mm and the
+  84 mm motor-mount block 2 mm above the D beams / pivot bridge (top at 130 mm).
+  Rod end at Y = -520 mm (conical foot captured in the clevis on the front D beam);
   the piston rod runs through the front D beam, the 80 x 80 cylinder assembly
   starts at Y = -402 (front cap, inside the front D beam), its motor-mount
   block (trunnion) is centred at Y = -70 on the riser on the B crossmember and
@@ -347,8 +348,15 @@ vertical stations, slick rings, pucks, vertical cylinder assemblies and
 vertical piston rods are split into per-corner GLB nodes (32 GLB nodes total,
 exposed as the same 20 sidebar layer categories):
 
-- `upper` group (upper_frame, omni_pod, pivot_bridge, actuator_upper_mounts):
-  `T(sway, 0, -surge) · RotY(yaw)` about the platform centre.
+- `upper` group (upper_frame, actuator_upper_mounts): `T(sway, 0, -surge) ·
+  RotY(yaw)` about the platform centre.
+- `centre` group (omni_pod, pivot_bridge): `T(sway, 0, 0) · RotY(yaw)` - the
+  Slick Pod slides laterally (sway) and pivots about the centre axis (yaw)
+  with the upper layer but stays on the B crossmember in fore-aft position;
+  the upper layer slides fore-aft over the pivot bridge pad for surge.  This
+  matches the Slick Pod's "centre pivot and lateral movement" role and keeps
+  the pod / bridge clear of the fixed surge motor-end riser through the full
+  surge stroke.
 - `rig` group (chassis_overlay): the upper transform, then
   `T(0, heave, 0) · RotX(-pitch) · RotZ(-roll)` about the actuator-foot plane at
   model Z = 200 mm.
@@ -379,6 +387,15 @@ exposed as the same 20 sidebar layer categories):
   spacing.
 - Static: bottom_frame, corner_brackets, sliding_plates, actuator_lower_mounts,
   electronics.
+
+All seven two-piece actuators use the same cylinder assembly and the same
+piston rod with its conical foot; the horizontal ones keep that foot (captured
+in 72 mm clevis forks) and pivot in plan about their fixed motor-end trunnions
+(TL saddles and the surge riser have widened cheek spacing for the ~11-13 deg
+swing).  The whole mechanism was checked with boolean intersections at the
+extreme constrained poses (yaw ±10, sway ±50, surge ±50, yaw + surge, narrow /
+wide spacing with max roll / pitch, max lean-back + roll, heave ±75): the only
+remaining overlap is the intentional piston rod inside its own cylinder.
 
 The chassis overlay in the viewer is the TK Racing Pro base frame at the mounted
 height used by `rs_ultimate.attach` (underside 50 mm above the E-rail tops).

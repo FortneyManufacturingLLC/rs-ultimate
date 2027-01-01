@@ -367,7 +367,7 @@ def build_instances(
         )
     )
 
-    # --- surge actuator (along Y, X = 0, Z = 172; motor at the rear) ------
+    # --- surge actuator (along Y, X = 0, Z = 174; motor at the rear) ------
     surge_eye = (0.0, p.surge_rod_end_y_mm, p.surge_axis_z_mm)
     surge_frame = ((0.0, 0.0, 1.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
     instances.append(
@@ -378,7 +378,7 @@ def build_instances(
             "surge-actuator-rod", "rs-actuator-rod", "actuators", _placed(actuator_rod, surge_eye, *surge_frame)
         )
     )
-    # fork clevis capturing the conical rod foot on top of the front D beam (at Z 172 = surge axis)
+    # fork clevis capturing the conical rod foot on top of the front D beam (at Z 174 = surge axis)
     instances.append(
         AssemblyInstance(
             "surge-clevis",

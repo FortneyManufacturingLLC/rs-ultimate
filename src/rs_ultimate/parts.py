@@ -25,6 +25,7 @@ from build123d import (
     Axis,
     Box,
     Circle,
+    Cone,
     Cylinder,
     Part,
     Plane,
@@ -168,7 +169,10 @@ def build_suspension_puck(p: RSParams = RS) -> Part:
     ]
     face = Plane.XZ * Polygon(*[(r, z) for r, z in profile], align=None)
     part = revolve(face, Axis.Z)
-    part -= Pos(0, 0, p.puck_h_mm - 8.0) * Cylinder(12.0, 20.0)  # rod socket
+    part -= Pos(0, 0, p.puck_h_mm - 8.0) * Cylinder(12.0, 20.0)  # rod shaft socket
+    # wide conical seat: the rod foot rotates with its vertical actuator (up to ~12.5 deg at
+    # the narrowest spacing) about the puck top without digging into the puck rim
+    part -= Pos(0, 0, p.puck_h_mm - 5.0) * Cone(bottom_radius=12.0, top_radius=22.0, height=10.0)
     for hx, hy in _bolt_circle(43.0, 4, 45.0):
         part -= Pos(hx, hy, 6.0) * Cylinder(3.2, 16.0)
         part += Pos(hx, hy, 12.0) * Cylinder(5.5, 4.0)  # socket bolt head
@@ -224,16 +228,18 @@ def build_surge_clevis(p: RSParams = RS) -> Part:
     """Black clevis that captures the surge actuator's conical foot on the front D beam.
 
     The RS actuators are identical, so the horizontal ones keep their conical
-    foot; the clevis is a wide fork (60 mm clear gap) that lets the Ø53 foot
-    pivot between the cheeks.  Local frame: origin at the centre of the D-beam
+    foot; the clevis is a wide fork (72 mm clear gap, enough for the foot to
+    swing with the actuator as the upper layer moves) that captures the Ø53
+    foot between the cheeks.  Local frame: origin at the centre of the D-beam
     top face where the clevis sits; the pin axis (along X) is at local
-    (y = 0, z = 42) = world Z 172, the neutral foot-tip position.
+    (y = 0, z = ``surge_clevis_pin_z_mm``) = world Z ``surge_axis_z_mm`` (174),
+    the neutral foot-tip position.
     """
     part = Pos(0, 0, 4.0) * Box(90.0, 70.0, 8.0)
     for sx in (-1.0, 1.0):
-        ear = Pos(sx * 32.0, 0.0, 38.5) * Box(8.0, 48.0, 63.0)  # z 7..70
+        ear = Pos(sx * 40.0, 0.0, 38.5) * Box(8.0, 48.0, 63.0)  # x 36..44, z 7..70
         ear = fillet(ear.edges().filter_by(Axis.X).group_by(Axis.Z)[-1], radius=10.0)
-        ear -= _hole_x(sx * 32.0, 0.0, p.surge_clevis_pin_z_mm, 32.0, 20.0)
+        ear -= _hole_x(sx * 40.0, 0.0, p.surge_clevis_pin_z_mm, 32.0, 20.0)
         part += ear
     return part
 
@@ -336,17 +342,18 @@ def build_tl_clevis(p: RSParams = RS) -> Part:
     """Black clevis bracket that captures a traction-loss actuator's conical foot.
 
     The RS actuators are identical, so the TL actuators keep their conical foot;
-    the clevis is a wide fork (60 mm clear gap) that lets the Ø53 foot pivot
-    between the cheeks.  Local frame: origin on the E-rail inner face at actuator
-    axis height; +X points into the gap, +Y along the rail, +Z up.  Pin centre
+    the clevis is a wide fork (72 mm clear gap, enough for the foot to swing
+    with the actuator under sway/surge/yaw) that captures the Ø53 foot between
+    the cheeks.  Local frame: origin on the E-rail inner face at actuator axis
+    height; +X points into the gap, +Y along the rail, +Z up.  Pin centre
     (neutral foot tip) at local (42, 0, 0).
     """
-    part = Pos(5.0, 0, 0) * Box(10.0, 86.0, 76.0)
+    part = Pos(5.0, 0, 0) * Box(10.0, 112.0, 76.0)  # y -56..56 carries the wider cheeks
     for sy in (-1.0, 1.0):
         # ears run from local x 2 to 72 so they flank the whole conical foot
-        ear = Pos(37.0, sy * 35.0, 0) * Box(70.0, 10.0, 46.0)
+        ear = Pos(37.0, sy * 41.0, 0) * Box(70.0, 10.0, 46.0)  # y 36..46 / -46..-36
         ear = fillet(ear.edges().filter_by(Axis.Y).group_by(Axis.X)[-1], radius=10.0)
-        ear -= _hole_y(42.0, sy * 35.0, 0.0, 32.0, 14.0)
+        ear -= _hole_y(42.0, sy * 41.0, 0.0, 32.0, 14.0)
         part += ear
     return part
 
@@ -355,17 +362,18 @@ def build_tl_saddle(p: RSParams = RS) -> Part:
     """Black cradle that carries a TL actuator's motor mount on the C rail.
 
     Local frame: origin at the centre of the C-rail top face below the motor
-    mount block; +Z up from the rail top.  Two cheek plates hug the mount
-    block (1 mm clearance) with a cross pin; the block itself rests on the
-    rail top.
+    mount block; +Z up from the rail top.  Two cheek plates flank the mount
+    block with 8 mm clearance per side (the 84 x 68 mm block tilts up to about
+    11 deg in plan as the rod end swings, reaching ~48 mm half-width around the
+    trunnion) with a cross pin through its window; the block rests on the rail top.
     """
     part = None
     for sy in (-1.0, 1.0):
-        cheek = Pos(0, sy * 48.0, 39.0) * Box(100.0, 10.0, 78.0)
+        cheek = Pos(0, sy * 55.0, 39.0) * Box(100.0, 10.0, 78.0)  # y 50..60 / -60..-50
         cheek = fillet(cheek.edges().filter_by(Axis.Y).group_by(Axis.Z)[-1], radius=16.0)
-        cheek -= _hole_y(0.0, sy * 48.0, 44.0, 11.0, 16.0)
+        cheek -= _hole_y(0.0, sy * 55.0, 44.0, 11.0, 16.0)
         part = cheek if part is None else part + cheek
-    part += _hole_y(0.0, 0.0, 44.0, 12.0, 104.0)
+    part += _hole_y(0.0, 0.0, 44.0, 12.0, 128.0)
     return part
 
 
@@ -374,17 +382,22 @@ def build_surge_riser(p: RSParams = RS) -> Part:
 
     Local frame: origin at the centre of the B-crossmember top face where the
     riser sits (assembly Z = 40); the trunnion pivot axis (along X) is at
-    local (y = -8, z = 132) = world Z 172.  The web rises to the underside of
-    the surge mount block and two cheeks hug its sides.
+    local (y = -8, z = ``surge_axis_z_mm`` - 40 = 134) = world Z 174.  The web
+    rises to just under the surge mount block (2 mm below its underside) and
+    two cheeks flank the block, whose corners stay clear of the cheeks as the
+    actuator swings in plan.
     """
-    part = Pos(0, -18.0, 5.0) * Box(100.0, 24.0, 10.0)  # base on the B crossmember
-    part += Pos(0, -14.0, 50.0) * Box(100.0, 14.0, 80.0)  # web z 10..90
+    pivot_z = p.surge_axis_z_mm - p.z_bottom_top_mm  # 134
+    part = Pos(0, -18.0, 5.0) * Box(124.0, 24.0, 10.0)  # base on the B crossmember, x -62..62
+    part += Pos(0, -14.0, 50.0) * Box(100.0, 14.0, 80.0)  # web z 10..90 (world 50..130)
     for sx in (-1.0, 1.0):
-        cheek = Pos(sx * 50.0, -16.0, 105.0) * Box(8.0, 24.0, 70.0)  # z 70..140
+        # inner faces at x = +/-52: the 84 mm mount block swings up to ~13 deg in plan around
+        # the pivot (corners reach ~48 mm half-width), so the cheeks keep clear of it
+        cheek = Pos(sx * 56.0, -16.0, 106.0) * Box(8.0, 24.0, 80.0)  # x 52..60, z 66..146
         cheek = fillet(cheek.edges().filter_by(Axis.X).group_by(Axis.Z)[-1], radius=8.0)
-        cheek -= _hole_x(sx * 50.0, -8.0, 132.0, 15.0, 16.0)
+        cheek -= _hole_x(sx * 56.0, -8.0, pivot_z, 15.0, 16.0)
         part += cheek
-    part += _hole_x(0.0, -8.0, 132.0, 16.0, 116.0)
+    part += _hole_x(0.0, -8.0, pivot_z, 16.0, 124.0)
     return part
 
 

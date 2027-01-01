@@ -95,16 +95,18 @@ NODE_ORDER: tuple[str, ...] = tuple(n for layer in LAYER_ORDER for n in LAYER_NO
 NODE_TO_LAYER: dict[str, str] = {n: layer for layer, nodes in LAYER_NODES.items() for n in nodes}
 
 #: Motion groups driven by tools/motion.js (hardware-viewer "motion" manifest feature).
-#: Nodes not listed stay static.  "upper" = surge/sway/yaw (upper layer, slick rings, pucks,
-#: Omni Pod, pivot bridge, upper clevises); "rig" = upper + heave/pitch/roll (chassis overlay).
-#: The per-corner groups add the vertical-actuator spacing offset.  Vertical rods stay anchored
+#: Nodes not listed stay static.  "upper" = surge/sway/yaw (upper frame, upper clevises);
+#: "centre" = sway + yaw (Slick Pod / pivot bridge, which stays on B during surge);
+#: "rig" = upper + heave/pitch/roll (chassis overlay).  The per-corner groups add the
+#: vertical-actuator spacing offset (upper for slick rings/pucks, rig for cylinder bodies,
+#: rod_<corner> for the rods).  Vertical rods stay anchored
 #: on their pucks but take the rig rotation (so they align with the tilted cylinder); each TL /
 #: Surge cylinder assembly pivots about its fixed motor-end trunnion while its piston rod
 #: follows the upper-layer clevis and stays collinear with the body.
 MOTION_GROUPS: dict[str, str] = {
     "upper_frame": "upper",
-    "omni_pod": "upper",
-    "pivot_bridge": "upper",
+    "omni_pod": "centre",
+    "pivot_bridge": "centre",
     "actuator_upper_mounts": "upper",
     "chassis_overlay": "rig",
     "tl_actuator_rear_body": "tl_rear_body",
@@ -383,8 +385,8 @@ def _manifest() -> dict:
         "sliding_plates": ("RS COMPETITION hardware (approx.)", "Slick Tire sliding plates - 4 (fixed to the bottom layer)"),
         "slick_tires": ("RS COMPETITION hardware (approx.)", "Slick Tire polymer rings - 4 (ride and slide with the upper layer; follow actuator spacing)"),
         "suspension_pucks": ("RS COMPETITION hardware (approx.)", "Hard/soft suspension pucks - 4 (on the D beams; follow actuator spacing)"),
-        "omni_pod": ("RS COMPETITION hardware (approx.)", "Omni Pod centre pivot / lateral slide"),
-        "pivot_bridge": ("RS COMPETITION hardware (approx.)", "Pivot bridge plate under the E rails"),
+        "omni_pod": ("RS COMPETITION hardware (approx.)", "Slick Pod centre pivot + lateral slide on B (follows sway and yaw; stays put in surge)"),
+        "pivot_bridge": ("RS COMPETITION hardware (approx.)", "Pivot bridge (Slick Pod top pad under the E rails; follows sway and yaw; upper layer slides over it in surge)"),
         "vertical_actuator_bodies": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Vertical actuators - 4 cylinder assemblies + motors (rise with the rig; follow actuator spacing)"),
         "vertical_actuator_rods": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Vertical actuators - 4 piston rods + conical feet (stay in the pucks, tilt with the cylinder, extend)"),
         "tl_actuator_rear_body": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Rear TL actuator - cylinder assembly (pivots on its trunnion)"),
@@ -497,7 +499,7 @@ def _manifest() -> dict:
             ],
             "hints": ["Drag to orbit", "Scroll to zoom", "Drag the motion sliders to move the rig", "Adjust actuator spacing below them", "Toggle layers in the sidebar"],
             "mark_html": "FortneyMFG <span class=\"sep\">/</span> RS ULTIMATE Gen 2",
-            "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> all 7 actuators are the same two-piece RS unit &mdash; a cylinder assembly (body, motor mount, 80 mm servo) and a piston rod with a conical foot. The 4 vertical cylinder assemblies rise with the rig and pitch/roll about the actuator-foot plane (150 mm stroke &rarr; &plusmn;75 mm); their piston rods + feet stay seated in the red suspension pucks, telescope out of the bodies, and tilt with their cylinder (the foot is a ball joint in the puck). The 2 Traction-Loss (Y = &plusmn;255 mm) and 1 Surge actuators (centreline) have 100 mm working stroke &rarr; &plusmn;50 mm: the same actuator fitted horizontally, its conical foot captured in the upper-layer clevis fork; each cylinder assembly pivots about its motor-end trunnion while its piston rod follows the clevis and stays collinear with the body. The upper layer, black slick rings, pucks, Omni Pod, pivot bridge and upper clevises move with surge/sway/yaw. <strong>Actuator spacing:</strong> the two spacing sliders move the 4 vertical actuators, pucks and slick rings over the D beams from 684 to 826 mm (left-right) and 1020 to 1100 mm (front-rear) &mdash; the range this geometry supports inside eRacing-Lab's 660-830 &times; 1020-1100 mm chassis requirement. The vertical stroke constraints use the current half-spacings (heave &plusmn; pitch&middot;spanY/2 &plusmn; roll&middot;spanX/2 &le; 75 mm), so pure pitch travel shrinks from &plusmn;8.4&deg; at 1020 mm to &plusmn;7.8&deg; at 1100 mm and pure roll from &plusmn;12.55&deg; at 684 mm to &plusmn;10.4&deg; at 826 mm; the slider ranges update live and conflicting sliders are pulled back toward centre. The chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails. Neutral CAD shows the actuators at mid-stroke (88 mm of rod exposed). Chassis presets and spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
+            "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> all 7 actuators are the same two-piece RS unit &mdash; a cylinder assembly (body, motor mount, 80 mm servo) and a piston rod with a conical foot. The 4 vertical cylinder assemblies rise with the rig and pitch/roll about the actuator-foot plane (150 mm stroke &rarr; &plusmn;75 mm); their piston rods + feet stay seated in the red suspension pucks, telescope out of the bodies, and tilt with their cylinder (the foot is a ball joint in the puck). The 2 Traction-Loss (Y = &plusmn;255 mm) and 1 Surge actuators (centreline) have 100 mm working stroke &rarr; &plusmn;50 mm: the same actuator fitted horizontally, its conical foot captured in the upper-layer clevis fork; each cylinder assembly pivots about its motor-end trunnion while its piston rod follows the clevis and stays collinear with the body. The upper layer, black slick rings, pucks and upper clevises move with surge/sway/yaw; the Slick Pod (Omni Pod) and pivot bridge at the centre follow sway and yaw but stay on the B crossmember in surge, with the upper layer sliding fore-aft over the pivot bridge. <strong>Actuator spacing:</strong> the two spacing sliders move the 4 vertical actuators, pucks and slick rings over the D beams from 684 to 826 mm (left-right) and 1020 to 1100 mm (front-rear) &mdash; the range this geometry supports inside eRacing-Lab's 660-830 &times; 1020-1100 mm chassis requirement. The vertical stroke constraints use the current half-spacings (heave &plusmn; pitch&middot;spanY/2 &plusmn; roll&middot;spanX/2 &le; 75 mm), so pure pitch travel shrinks from &plusmn;8.4&deg; at 1020 mm to &plusmn;7.8&deg; at 1100 mm and pure roll from &plusmn;12.55&deg; at 684 mm to &plusmn;10.4&deg; at 826 mm; the slider ranges update live and conflicting sliders are pulled back toward centre. The chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails. Neutral CAD shows the actuators at mid-stroke (88 mm of rod exposed). Chassis presets and spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
             "count_noun": "bodies visible",
             "stage_badge": "eRacing-Lab RS ULTIMATE Gen 2 / build123d / open reference",
         },

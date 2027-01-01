@@ -61,7 +61,7 @@ def test_bottom_assembly_lands_under_the_rig_base_frame(nodes, instances) -> Non
     assert min(ys) == pytest.approx(30.0, abs=1e-3)  # -695 + 725
     assert max(ys) == pytest.approx(1420.0, abs=1e-3)  # +695 + 725
     assert min(zs) == pytest.approx(-220.0, abs=1e-3)  # platform underside on the floor
-    assert max(zs) == pytest.approx(-6.0, abs=1e-3)  # surge mount block top (RS Z 214)
+    assert max(zs) == pytest.approx(-4.0, abs=1e-3)  # surge mount block top (RS Z 216)
     assert max(zs) < 0.0  # clears the rig base frame, which starts at rig Z 0
 
     by_name = {i.name: i.body.bounding_box() for i in instances}

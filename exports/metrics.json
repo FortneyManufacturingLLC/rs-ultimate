@@ -15,8 +15,8 @@
       1390.0,
       780.0
     ],
-    "solid_count": 53,
-    "volume_mm3": 45601433.8894
+    "solid_count": 54,
+    "volume_mm3": 45640308.4496
   },
   "assembly_with_electronics": {
     "max_mm": [
@@ -34,8 +34,8 @@
       1792.5,
       780.0
     ],
-    "solid_count": 62,
-    "volume_mm3": 57922048.1605
+    "solid_count": 63,
+    "volume_mm3": 57960922.7207
   },
   "chassis": {
     "generic-40-series-overlay": {
@@ -92,8 +92,8 @@
         1450.0,
         780.0
       ],
-      "solid_count": 58,
-      "volume_mm3": 53778330.5107
+      "solid_count": 59,
+      "volume_mm3": 53817205.0709
     },
     "tk-racing-pro-overlay": {
       "max_mm": [
@@ -441,22 +441,22 @@
     },
     "surge-riser": {
       "max_mm": [
-        58.0,
+        62.0,
         0.0,
-        140.0
+        146.0
       ],
       "min_mm": [
-        -58.0,
+        -62.0,
         -30.0,
         0.0
       ],
       "size_mm": [
-        116.0,
+        124.0,
         30.0,
-        140.0
+        146.0
       ],
-      "solid_count": 1,
-      "volume_mm3": 181127.7666
+      "solid_count": 2,
+      "volume_mm3": 194394.3426
     },
     "suspension-puck": {
       "max_mm": [
@@ -475,45 +475,45 @@
         70.0
       ],
       "solid_count": 1,
-      "volume_mm3": 371523.6701
+      "volume_mm3": 366706.5622
     },
     "tl-clevis": {
       "max_mm": [
         72.0,
-        43.0,
+        56.0,
         38.0
       ],
       "min_mm": [
         0.0,
-        -43.0,
+        -56.0,
         -38.0
       ],
       "size_mm": [
         72.0,
-        86.0,
+        112.0,
         76.0
       ],
       "solid_count": 1,
-      "volume_mm3": 105456.6383
+      "volume_mm3": 125216.6383
     },
     "tl-saddle": {
       "max_mm": [
         50.0,
-        53.0,
+        64.0,
         78.0
       ],
       "min_mm": [
         -50.0,
-        -53.0,
+        -64.0,
         0.0
       ],
       "size_mm": [
         100.0,
-        106.0,
+        128.0,
         78.0
       ],
       "solid_count": 1,
-      "volume_mm3": 163338.7817
+      "volume_mm3": 166016.9894
     }
   },
   "platform": {

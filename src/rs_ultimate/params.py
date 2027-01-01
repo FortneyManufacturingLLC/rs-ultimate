@@ -179,9 +179,9 @@ class RSParams:
     # --- internal actuator placement (assumed where not published) -------
     tl_axis_y_mm: float = 255.0  # TL actuators at Y = +/-255, along X
     tl_axis_z_mm: float = 82.0  # between bottom layer (40) and E rails (130)
-    surge_axis_z_mm: float = 172.0  # above the D beams (top 130) and pivot bridge (122..130)
+    surge_axis_z_mm: float = 174.0  # clears the D beams / pivot bridge (top 130): body 4 mm, mount block 2 mm
     surge_rod_end_y_mm: float = -520.0  # rod-end clevis on the front D beam
-    surge_clevis_pin_z_mm: float = 42.0  # pin height above the D-beam top
+    surge_clevis_pin_z_mm: float = 44.0  # pin height above the D-beam top (130 + 44 = 174)
 
     # --- electronics blockouts (not in the mechanical envelope) ----------
     controller_size_mm: tuple[float, float, float] = (240.0, 150.0, 62.0)
