@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Placement of the RS ULTIMATE Gen 2 beneath the TK Racing Pro rig."""
+from __future__ import annotations
+
+import pytest
+
+from rs_ultimate import RS
+from rs_ultimate.attach import (
+    RIG_BOTTOM_ASSEMBLY_NODE,
+    RIG_VERTICAL_ACTUATORS_NODE,
+    TK_RACING_PRO_BASE_LENGTH_MM,
+    TK_RACING_PRO_BASE_WIDTH_MM,
+    TK_RACING_PRO_OFFSET_MM,
+    rs_instances_in_tk_frame,
+    rs_nodes_in_tk_frame,
+)
+
+
+@pytest.fixture(scope="module")
+def nodes():
+    return rs_nodes_in_tk_frame()
+
+
+@pytest.fixture(scope="module")
+def instances():
+    return rs_instances_in_tk_frame()
+
+
+def test_offset_and_node_names() -> None:
+    assert (TK_RACING_PRO_BASE_WIDTH_MM, TK_RACING_PRO_BASE_LENGTH_MM) == (580.0, 1450.0)
+    assert TK_RACING_PRO_OFFSET_MM == (290.0, 725.0, -170.0)
+    assert (RIG_VERTICAL_ACTUATORS_NODE, RIG_BOTTOM_ASSEMBLY_NODE) == (
+        "rs_vertical_actuators",
+        "rs_bottom_assembly",
+    )
+
+
+def test_two_viewer_groups(nodes, instances) -> None:
+    assert set(nodes) == {"rs_vertical_actuators", "rs_bottom_assembly"}
+    assert len(nodes["rs_vertical_actuators"]) == 4
+    assert len(nodes["rs_bottom_assembly"]) == 42  # 46 mechanical solids - 4 actuators
+    assert len(instances) == 46
+    for key, shapes in nodes.items():
+        assert shapes, key
+        assert all(len(s.solids()) == 1 and s.is_valid for s in shapes), key
+    keys = [i.part_key for i in instances]
+    assert keys.count("rs-actuator-vertical") == 4
+    assert keys.count("rs-actuator-horizontal") == 3
+    assert keys.count("extrusion-40120-1100") == 4
+    assert "amc-controller" not in keys  # electronics are not part of the rig layers
+
+
+def test_bottom_assembly_lands_under_the_rig_base_frame(nodes, instances) -> None:
+    bottom = nodes["rs_bottom_assembly"]
+    xs = [s.bounding_box().min.X for s in bottom] + [s.bounding_box().max.X for s in bottom]
+    ys = [s.bounding_box().min.Y for s in bottom] + [s.bounding_box().max.Y for s in bottom]
+    zs = [s.bounding_box().min.Z for s in bottom] + [s.bounding_box().max.Z for s in bottom]
+    # platform footprint 1100 x 1390 centred under the 580 x 1450 rig
+    assert min(xs) == pytest.approx(-260.0, abs=1e-3)  # -550 + 290
+    assert max(xs) == pytest.approx(840.0, abs=1e-3)  # +550 + 290
+    assert min(ys) == pytest.approx(30.0, abs=1e-3)  # -695 + 725
+    assert max(ys) == pytest.approx(1420.0, abs=1e-3)  # +695 + 725
+    assert min(zs) == pytest.approx(-170.0, abs=1e-3)  # platform underside on the floor
+    assert max(zs) == pytest.approx(44.0, abs=1e-3)  # surge mount block top (RS Z 214)
+
+    by_name = {i.name: i.body.bounding_box() for i in instances}
+    # upper-layer E rails top at rig Z = 0: the rig base frame sits on them
+    assert by_name["upper-rail-E-left"].max.Z == pytest.approx(0.0, abs=1e-3)
+    assert by_name["upper-rail-E-left"].min.Z == pytest.approx(-40.0, abs=1e-3)
+    # TK Racing Pro base side rails (X 0..40 and 540..580, Y 0..1450, Z 0..120)
+    # sit on the E rails: in the rig frame the 80 mm wide E rails span X 0..80
+    # (left) and 500..580 (right); the rig's 40 mm side rails occupy the outer
+    # 40 mm of each E rail, matching the tk-racing-pro chassis overlay preset.
+    e_left = by_name["upper-rail-E-left"]
+    e_right = by_name["upper-rail-E-right"]
+    assert (e_left.min.X, e_left.max.X) == (pytest.approx(0.0, abs=1e-3), pytest.approx(80.0, abs=1e-3))
+    assert (e_right.min.X, e_right.max.X) == (
+        pytest.approx(500.0, abs=1e-3),
+        pytest.approx(580.0, abs=1e-3),
+    )
+
+
+def test_vertical_actuators_beside_the_base_rails(nodes, instances) -> None:
+    actuators = nodes["rs_vertical_actuators"]
+    boxes = sorted(
+        (s.bounding_box() for s in actuators), key=lambda b: (round(b.min.Y), round(b.min.X))
+    )
+    centres = [
+        (round((b.min.X + b.max.X) / 2, 3), round((b.min.Y + b.max.Y) / 2, 3)) for b in boxes
+    ]
+    assert centres == [(-86.0, 215.0), (666.0, 215.0), (-86.0, 1235.0), (666.0, 1235.0)]
+    for b in boxes:
+        assert b.min.Z == pytest.approx(30.0, abs=1e-3)  # RS puck top 200 -> rig Z 30
+        assert b.max.Z == pytest.approx(610.0, abs=1e-3)  # RS motor top 780 -> rig Z 610
+    # 46 mm body clearance / 44 mm mount-block clearance to the rig base side rails
+    # (TK X 0..40 and 540..580)
+    left = boxes[0]
+    right = boxes[1]
+    assert 0.0 - left.max.X == pytest.approx(44.0, abs=1e-3)  # 84 mm mount block inboard face
+    assert right.min.X - 580.0 == pytest.approx(44.0, abs=1e-3)
+    lc = (left.min.X + left.max.X) / 2.0
+    rc = (right.min.X + right.max.X) / 2.0
+    assert (lc + 40.0) - 0.0 == pytest.approx(-46.0, abs=1e-3)  # 80 mm body inner face
+    assert (rc - 40.0) - 580.0 == pytest.approx(46.0, abs=1e-3)
+    # one eRacing-Lab 40 mm universal spacer suggested by the chassis fit check
+    from rs_ultimate.chassis import CHASSIS_PRESETS, check_chassis
+
+    report = check_chassis(CHASSIS_PRESETS["tk-racing-pro"], RS)
+    assert report.ok
+    clearance = next(c for c in report.checks if c.name == "actuator-to-rail clearance")
+    assert "46.0 mm" in clearance.message and "1 x 40 mm spacer" in clearance.message

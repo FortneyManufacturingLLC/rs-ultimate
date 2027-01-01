@@ -197,6 +197,33 @@ Committed results live in `exports/chassis/` (`<preset>-fit.json`,
 `<preset>-overlay.step`, `tk-racing-pro-on-platform.step`,
 `chassis-fits.json`).  All four presets pass at their default spacing.
 
+## Mounting under the TK Racing Pro rig
+
+`rs_ultimate.attach` places the kit in the **TK Racing Pro** assembly frame
+(`../tk-racing-pro`, used by the `tk-racing-pro` viewer) and splits the
+mechanical kit into the two viewer layers:
+
+| Viewer node | Contents | In the rig frame |
+|---|---|---|
+| `rs_vertical_actuators` | 4 vertical RS actuators | Z 30..610, centred at XY (-86, 215), (666, 215), (-86, 1235), (666, 1235) |
+| `rs_bottom_assembly` | 42 solids: extrusion platform + brackets, sliding plates, slick tyres, pucks, Omni Pod, pivot bridge, 2 TL + 1 Surge actuators and mounts | Z -170..44, X -260..840, Y 30..1420 |
+
+```python
+from rs_ultimate.attach import rs_nodes_in_tk_frame, TK_RACING_PRO_OFFSET_MM
+
+TK_RACING_PRO_OFFSET_MM          # (290, 725, -170): RS origin in the rig frame
+nodes = rs_nodes_in_tk_frame()   # {"rs_vertical_actuators": [4 Parts], "rs_bottom_assembly": [42 Parts]}
+```
+
+The rig's 40-series base frame (580 x 1450 x 120 mm, 40120 rails) rests on the
+platform's E rails (E-rail top RS Z = 170 -> rig Z = 0).  The vertical
+actuators stand on the suspension pucks at the platform corners, alongside the
+rig's base side rails: the 80 mm actuator bodies are 46 mm outboard of the
+rails (one 40 mm eRacing-Lab universal spacer).  The TK Racing Pro base frame
+coincides with the `tk-racing-pro` chassis overlay preset, so
+`check_chassis(CHASSIS_PRESETS["tk-racing-pro"])` describes exactly this
+mounted configuration (51 solids with overlay).
+
 **Adding a cockpit**: copy a preset's `ChassisSpec` in `src/rs_ultimate/chassis.py`
 with your rail profile, centreline, length, crossmembers and actuator spacing,
 then run `check_chassis()` and (optionally) `uv run python -m rs_ultimate.export`.
