@@ -10,6 +10,8 @@
   <a href="LICENSE"><img alt="License: CERN-OHL-S-2.0" src="https://img.shields.io/badge/license-CERN--OHL--S--2.0-2F855A?style=flat-square&labelColor=BCC4CC"></a>
 </p>
 
+**Live viewer:** <https://fortneymanufacturingllc.github.io/rs-ultimate/>
+
 > **Unofficial community reference.** This repository is an independent,
 > open-source parametric reference CAD reconstruction of the **eRacing-Lab
 > RS ULTIMATE Gen 2** 6DOF motion platform (full kit). It is not affiliated
