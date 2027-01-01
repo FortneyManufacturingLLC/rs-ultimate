@@ -280,6 +280,57 @@ All four presets pass at their defaults: TK Racing Pro gives 46 mm clearance
 46 mm clearance and 40 mm support; the generic 4040 template gives 36 mm
 clearance (no spacer) and 30 mm support.
 
+## 3b. 6-DOF motion model in the viewer
+
+The viewer's **6-DOF motion** sliders (`motion` manifest section + `tools/motion.js`
+driver in hardware-viewer) move the rig one axis at a time inside the actuator
+strokes:
+
+| Slider | Pure-axis travel | Actuator basis |
+|---|---|---|
+| heave | ±75 mm | 4 vertical actuators, 150 mm stroke at (±376, ±510) mm |
+| pitch | ±8.4° | linearised corner travel `-pitch·y`, `y = ±510 mm` |
+| roll | ±11.4° | linearised corner travel `-roll·x`, `x = ±376 mm` |
+| surge | ±50 mm | Surge actuator (100 mm working stroke) |
+| sway | ±50 mm | 2 TL actuators at Y = ±255 mm, 100 mm working stroke |
+| yaw | ±10° | TL actuators in opposite directions (`±yaw·255 mm`, 20° total) |
+
+Actuator stroke constraints (all in millimetres of equivalent travel):
+
+```
+|heave ∓ 510·pitch ∓ 376·roll| ≤ 75      (four vertical corners)
+|surge|                       ≤ 50
+|sway ± 255·yaw|              ≤ 50      (rear / front TL actuator)
+```
+
+Slider ranges are the pure-axis feasible travel, rounded to the slider step
+(8.40° pitch = 74.8 mm at the corners; 11.40° roll = 74.8 mm).  The solver in
+`tools/motion.js` holds the dragged slider fixed and cyclically projects the
+other five (in mm-equivalent coordinates) onto the seven stroke slabs, so
+conflicting sliders smoothly return toward centre - e.g. full lean back 8.4°,
+then heave 20 / 40 / 60 / 75 mm gives pitch 6.17 / 3.90 / 1.64 / 0.00°.  A
+600-drag random test keeps every stroke inside its limit (< 1e-6 mm excess)
+and always honours the dragged slider.
+
+Rigid transforms (glTF metres; `x = model X`, `y = model Z` up, `z = -model Y`):
+
+- `upper` group (upper_frame, suspension_pucks, omni_pod, pivot_bridge,
+  horizontal_actuators, actuator_mounts): `T(sway, 0, -surge) · RotY(yaw)` about
+  the platform centre.
+- `rig` group (vertical_actuators, chassis_overlay): the upper transform, then
+  `T(0, heave, 0) · RotX(-pitch) · RotZ(-roll)` about the actuator-foot plane
+  at model Z = 200 mm.
+- Static: bottom_frame, corner_brackets, sliding_plates, slick_tires,
+  electronics.
+
+The chassis overlay in the viewer is the TK Racing Pro base frame at the mounted
+height used by `rs_ultimate.attach` (underside 50 mm above the E-rail tops).
+Simplifications: horizontal actuators and Omni Pod move rigidly with the upper
+layer; vertical actuators do not telescope.  The sliders therefore show the
+actuator-limited envelope of the rig; whatever else the cockpit could collide
+with at that pose (including the E rails below a low-mounted base frame) is
+visible in the view.
+
 ## 4. Assumptions, approximations and known unknowns
 
 1. **Actuators are clean-room blockouts, not vendor CAD.**  eRacing-Lab does

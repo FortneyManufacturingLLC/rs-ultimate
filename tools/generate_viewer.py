@@ -37,6 +37,7 @@ from pygltflib import (
     Scene,
 )
 
+from rs_ultimate import RS
 from rs_ultimate.chassis import CHASSIS_PRESETS, build_chassis_overlay
 from rs_ultimate.model import build_instances
 
@@ -46,6 +47,41 @@ MANIFEST = ROOT / "viewer.json"
 
 #: Chassis preset shown by the optional ``chassis_overlay`` viewer node.
 OVERLAY_PRESET = "tk-racing-pro"
+
+#: Rig-frame position of the mounted chassis overlay: its base-frame underside sits
+#: 50 mm above the E-rail tops (the mounted configuration of rs_ultimate.attach).
+OVERLAY_Z_BASE_MM = RS.z_e_top_mm + 50.0
+
+#: 6-DOF motion groups driven by tools/motion.js (hardware-viewer "motion" manifest feature).
+#: Nodes not listed stay static.  "upper" follows the 3 horizontal actuators (surge/sway/yaw);
+#: "rig" additionally follows the 4 vertical actuators (heave/pitch/roll).
+MOTION_GROUPS: dict[str, str] = {
+    "upper_frame": "upper",
+    "suspension_pucks": "upper",
+    "omni_pod": "upper",
+    "pivot_bridge": "upper",
+    "horizontal_actuators": "upper",
+    "actuator_mounts": "upper",
+    "vertical_actuators": "rig",
+    "chassis_overlay": "rig",
+}
+
+#: Motion slider definitions: pure-axis travel = actuator limits (vertical 150 mm stroke -> +/-75 mm,
+#: auxiliary 100 mm working stroke -> +/-50 mm; yaw +/-10 deg = the published 20 deg total).
+MOTION_SLIDERS: list[dict] = [
+    {"id": "heave", "label": "Heave (up / down)", "unit": "mm", "min": -75.0, "max": 75.0, "step": 1.0,
+     "default": 0.0, "precision": 1, "neg_label": "down 75", "pos_label": "up 75"},
+    {"id": "pitch", "label": "Pitch (lean back / nose down)", "unit": "°", "min": -8.4, "max": 8.4, "step": 0.05,
+     "default": 0.0, "precision": 2, "neg_label": "nose down", "pos_label": "lean back"},
+    {"id": "roll", "label": "Roll (right down / left down)", "unit": "°", "min": -11.4, "max": 11.4, "step": 0.05,
+     "default": 0.0, "precision": 2, "neg_label": "left down", "pos_label": "right down"},
+    {"id": "surge", "label": "Surge (fore / aft)", "unit": "mm", "min": -50.0, "max": 50.0, "step": 1.0,
+     "default": 0.0, "precision": 1, "neg_label": "forward 50", "pos_label": "rear 50"},
+    {"id": "sway", "label": "Sway (left / right)", "unit": "mm", "min": -50.0, "max": 50.0, "step": 1.0,
+     "default": 0.0, "precision": 1, "neg_label": "left 50", "pos_label": "right 50"},
+    {"id": "yaw", "label": "Yaw (traction loss)", "unit": "°", "min": -10.0, "max": 10.0, "step": 0.1,
+     "default": 0.0, "precision": 1, "neg_label": "left 10", "pos_label": "right 10"},
+]
 
 NODE_ORDER = (
     "bottom_frame",
@@ -125,7 +161,7 @@ def _node_shapes() -> dict[str, list]:
     node_shapes: dict[str, list] = {name: [] for name in NODE_ORDER}
     for inst in build_instances(include_electronics=True):
         node_shapes[PART_TO_NODE[inst.part_key]].append(inst.body)
-    overlay = build_chassis_overlay(CHASSIS_PRESETS[OVERLAY_PRESET])
+    overlay = build_chassis_overlay(CHASSIS_PRESETS[OVERLAY_PRESET], z_base_mm=OVERLAY_Z_BASE_MM)
     node_shapes["chassis_overlay"].extend(overlay.solids())
     return node_shapes
 
@@ -290,23 +326,36 @@ def _manifest() -> dict:
     }
     for finish in ("red-black", "all-black"):
         for node in NODE_ORDER:
-            layers.append(
-                {
-                    "id": f"{node}_{finish}",
-                    "glb": f"models/rs-ultimate-{finish}.glb",
-                    "node": node,
-                    "when": {"finish": finish, f"show_{node}": True},
-                    "explode": explode[node],
-                }
-            )
+            layer = {
+                "id": f"{node}_{finish}",
+                "glb": f"models/rs-ultimate-{finish}.glb",
+                "node": node,
+                "when": {"finish": finish, f"show_{node}": True},
+                "explode": explode[node],
+            }
+            if node in MOTION_GROUPS:
+                layer["motion"] = MOTION_GROUPS[node]
+            layers.append(layer)
 
-    def preset(pid: str, label: str, description: str, finish: str, visible: set[str], view: str = "iso") -> dict:
+    def preset(
+        pid: str,
+        label: str,
+        description: str,
+        finish: str,
+        visible: set[str],
+        view: str = "iso",
+        motion: dict | None = None,
+    ) -> dict:
         vals = {"finish": finish}
         for node in NODE_ORDER:
             vals[f"show_{node}"] = node in visible
-        return {"id": pid, "label": label, "description": description, "view": view, "controls": vals}
+        out = {"id": pid, "label": label, "description": description, "view": view, "controls": vals}
+        if motion:
+            out["motion"] = motion
+        return out
 
     mechanical = set(NODE_ORDER) - {"electronics", "chassis_overlay"}
+    on_rig = mechanical | {"chassis_overlay"}
     presets = [
         preset("full-red-black", "RS ULTIMATE - Red on Black",
                "Complete mechanical kit: extrusion platform, slick hardware, Omni Pod, 7 actuators and mounts.", "red-black", mechanical),
@@ -316,8 +365,16 @@ def _manifest() -> dict:
                "Just the 11 cut 40-series extrusions (A-E) and the 8 located corner brackets.", "red-black",
                {"bottom_frame", "upper_frame", "corner_brackets"}),
         preset("on-tk-racing-pro", "On a TK Racing Pro chassis",
-               "Full mechanical kit with the TK Racing Pro base frame (40120, 580 x 1450 mm) as a blue reference overlay on the E rails.",
-               "red-black", mechanical | {"chassis_overlay"}),
+               "Full mechanical kit with the TK Racing Pro base frame (40120, 580 x 1450 mm) as a blue reference overlay, mounted 50 mm above the E rails.",
+               "red-black", on_rig),
+        preset("pose-lean-back", "Pose: full lean back (8.4°)",
+               "Full lean back: rear actuators at -75 mm, front at +75 mm. Now drag Heave up - the lean returns to centre automatically as heave rises.",
+               "red-black", on_rig, motion={"pitch": 8.4, "roll": 0.0}),
+        preset("pose-heave-up", "Pose: heave up (+75 mm)",
+               "Full +75 mm heave with pitch and roll centred.", "red-black", on_rig, motion={"heave": 75.0}),
+        preset("pose-yaw-right", "Pose: yaw right (10°)",
+               "Full +10 deg yaw (20 deg total is the published figure); sway is left at 5.5 mm by the TL actuator stroke.",
+               "red-black", on_rig, motion={"yaw": 10.0}),
         preset("everything", "Everything incl. electronics",
                "Full kit plus the electronics display layout (controller, 7 drivers, power unit) behind the platform.",
                "red-black", set(NODE_ORDER)),
@@ -329,22 +386,29 @@ def _manifest() -> dict:
             "eyebrow": ["Open reference", "build123d", "CERN-OHL-S-2.0"],
             "kicker": "ERACING-LAB / RS ULTIMATE GEN 2",
             "heading_html": "eRacing-Lab <span>RS ULTIMATE Gen 2</span>",
-            "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Toggle any layer, compare the Red on Black and All Black finishes, show the TK Racing Pro chassis overlay, and try the Explode slider.",
+            "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Use the <strong>6-DOF motion</strong> sliders (centred on neutral) to move the rig one axis at a time inside the real actuator strokes: the upper layer and rig slide and yaw on the 3 horizontal actuators, the rig heaves, pitches and rolls on the 4 vertical actuators, and sliders pull each other back toward centre when the strokes run out. Toggle any layer, switch finishes, show the mounted TK Racing Pro chassis overlay, and try the Explode slider.",
             "specs": [
                 {"label": "Platform", "value": "1100 &times; 1390 &times; 170 mm &middot; 11 extrusions"},
                 {"label": "Full kit", "value": "1100 &times; 1390 &times; 780 mm &middot; 46 bodies"},
-                {"label": "Profiles", "value": "40120 &times; 4 &middot; 40160 &times; 3 &middot; 4080 &times; 4"},
+                {"label": "6-DOF travel", "value": "&plusmn;75 mm heave &middot; &plusmn;8.4&deg; pitch &middot; &plusmn;11.4&deg; roll &middot; &plusmn;50 mm surge/sway &middot; 10&deg; yaw"},
                 {"label": "Chassis fit", "value": "actuators 684-826 &times; 1020-1100 mm"},
             ],
-            "hints": ["Drag to orbit", "Scroll to zoom", "Toggle layers in the sidebar", "Slide Explode for a lifted view"],
+            "hints": ["Drag to orbit", "Scroll to zoom", "Drag the motion sliders to move the rig", "Toggle layers in the sidebar"],
             "mark_html": "FortneyMFG <span class=\"sep\">/</span> RS ULTIMATE Gen 2",
-            "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
+            "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> the 4 vertical actuators (150 mm stroke, at &plusmn;376 &times; &plusmn;510 mm) drive heave, pitch and roll about the actuator-foot plane; the 2 Traction-Loss actuators (100 mm working stroke, Y = &plusmn;255 mm) and the Surge actuator (100 mm, centreline) drive sway, yaw and surge. Slider ranges are the pure-axis travel; combined poses are limited to the actuator strokes (the <code>constrain</code> solver returns conflicting sliders toward centre). Simplifications: the 3 horizontal actuators, their clamps and the Omni Pod move rigidly with the upper layer (no telescoping); the chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails (it will meet the E rails before full pitch/roll, which is what that mounting height does). Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
             "count_noun": "bodies visible",
             "stage_badge": "eRacing-Lab RS ULTIMATE Gen 2 / build123d / open reference",
         },
         "controls": controls,
         "layers": layers,
         "presets": presets,
+        "motion": {
+            "section": "6-DOF motion (RS ULTIMATE)",
+            "help": "Sliders are centred on neutral. Move the rig one axis at a time; when an actuator reaches its stroke, the other sliders are pulled back toward centre automatically. Double-click a slider to re-centre it.",
+            "center_label": "Center all (neutral pose)",
+            "script": "tools/motion.js",
+            "sliders": MOTION_SLIDERS,
+        },
         "explode": {"enabled": True, "max_mm": 420, "label": "Explode"},
         "camera": {"fov": 32, "default_view": "iso", "view_order": ["iso", "front", "top", "side"], "auto_fit_controls": True, "zoom_min_m": 0.05, "zoom_max_m": 8.0},
         "build": {"outputs": ["docs/index.html", "exports/rs-ultimate-viewer.html"]},

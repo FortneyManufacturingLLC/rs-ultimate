@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-only
 """Placement of the RS ULTIMATE Gen 2 beneath the TK Racing Pro rig."""
 from __future__ import annotations
 

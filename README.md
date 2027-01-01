@@ -197,6 +197,55 @@ Committed results live in `exports/chassis/` (`<preset>-fit.json`,
 `<preset>-overlay.step`, `tk-racing-pro-on-platform.step`,
 `chassis-fits.json`).  All four presets pass at their default spacing.
 
+## 6-DOF motion sliders in the viewer
+
+The interactive viewer has a **6-DOF motion** panel: six normally-centred sliders
+that move the rig through the real actuator strokes so you can check clearance
+around it as you build.
+
+| Slider | Range (pure axis) | Driven by |
+|---|---|---|
+| Heave (up/down) | ±75 mm | 4 vertical actuators, 150 mm stroke |
+| Pitch (lean back / nose down) | ±8.4° | front vs rear vertical actuator pair (±510 mm) |
+| Roll (right down / left down) | ±11.4° | left vs right vertical actuator pair (±376 mm) |
+| Surge (fore/aft) | ±50 mm | Surge actuator, 100 mm working stroke |
+| Sway (left/right) | ±50 mm | 2 Traction-Loss actuators at Y = ±255 mm |
+| Yaw (traction loss) | ±10° (20° total) | 2 Traction-Loss actuators in opposite directions |
+
+- **Coupled limits:** every pose is checked against all 7 actuator strokes:
+  `|heave ∓ pitchW ∓ rollW| ≤ 75 mm` at the four pucks and
+  `|surge| ≤ 50 mm`, `|sway ± yawW| ≤ 50 mm` (with `pitchW = 510·pitch`,
+  `rollW = 376·roll`, `yawW = 255·yaw`, angles in radians).  Drag one slider and
+  the others stay put until a stroke is reached; continuing the drag then pulls
+  the conflicting sliders back toward centre.  Example: full lean back (8.4°),
+  then drag Heave up — pitch returns linearly to 0° by +75 mm heave.
+- **What moves:** the upper layer (D/E rails, pivot bridge, pucks, Omni Pod,
+  the 3 horizontal actuators and clamps) follows surge/sway/yaw; the rig
+  (`vertical_actuators` + the `chassis_overlay` base frame) additionally
+  follows heave/pitch/roll about the actuator-foot plane (Z = 200 mm).  Bottom
+  layer, brackets, sliding plates, slick rings and electronics stay static.
+- **Simplifications:** the horizontal actuators and Omni Pod move rigidly with
+  the upper layer (no telescoping/pivoting), and the vertical actuators are
+  rigid bodies (no rod showing) — fine for envelope/clearance checks.
+- **Chassis overlay:** now placed at the mounted height (underside 50 mm above
+  the E-rail tops, matching `rs_ultimate.attach`).  At that height the TK
+  Racing Pro base frame meets the E rails before full pitch/roll — the viewer
+  shows exactly that if you push the sliders.
+- **Presets:** *Pose: full lean back (8.4°)*, *Pose: heave up (+75 mm)* and
+  *Pose: yaw right (10°)* jump to poses; *Center all* (or double-clicking a
+  slider) re-centres.  Non-default slider values are stored in the URL
+  (`m_heave=…`, `m_pitch=…`) and restored on reload.
+
+Implementation: the sliders are a generic `motion` feature of
+[`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer)
+(range inputs + per-layer motion groups + an embedded driver script).  The
+RS-specific kinematics live in [`tools/motion.js`](tools/motion.js): constants
+(matching `RSParams`), the cyclic-projection `constrain` solver, the rigid
+`matrix(group, values)` transforms and the stroke `status` read-out.
+`tests/test_motion_js.py` checks the constants against `RSParams` and runs the
+solver in Node (including the full lean-back → heave example and 600 random
+drags).
+
 ## Mounting under the TK Racing Pro rig
 
 `rs_ultimate.attach` places the kit in the **TK Racing Pro** assembly frame

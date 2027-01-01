@@ -9,7 +9,7 @@
     ],
     "kicker": "ERACING-LAB / RS ULTIMATE GEN 2",
     "heading_html": "eRacing-Lab <span>RS ULTIMATE Gen 2</span>",
-    "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Toggle any layer, compare the Red on Black and All Black finishes, show the TK Racing Pro chassis overlay, and try the Explode slider.",
+    "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Use the <strong>6-DOF motion</strong> sliders (centred on neutral) to move the rig one axis at a time inside the real actuator strokes: the upper layer and rig slide and yaw on the 3 horizontal actuators, the rig heaves, pitches and rolls on the 4 vertical actuators, and sliders pull each other back toward centre when the strokes run out. Toggle any layer, switch finishes, show the mounted TK Racing Pro chassis overlay, and try the Explode slider.",
     "specs": [
       {
         "label": "Platform",
@@ -20,8 +20,8 @@
         "value": "1100 &times; 1390 &times; 780 mm &middot; 46 bodies"
       },
       {
-        "label": "Profiles",
-        "value": "40120 &times; 4 &middot; 40160 &times; 3 &middot; 4080 &times; 4"
+        "label": "6-DOF travel",
+        "value": "&plusmn;75 mm heave &middot; &plusmn;8.4&deg; pitch &middot; &plusmn;11.4&deg; roll &middot; &plusmn;50 mm surge/sway &middot; 10&deg; yaw"
       },
       {
         "label": "Chassis fit",
@@ -31,11 +31,11 @@
     "hints": [
       "Drag to orbit",
       "Scroll to zoom",
-      "Toggle layers in the sidebar",
-      "Slide Explode for a lifted view"
+      "Drag the motion sliders to move the rig",
+      "Toggle layers in the sidebar"
     ],
     "mark_html": "FortneyMFG <span class=\"sep\">/</span> RS ULTIMATE Gen 2",
-    "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
+    "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> the 4 vertical actuators (150 mm stroke, at &plusmn;376 &times; &plusmn;510 mm) drive heave, pitch and roll about the actuator-foot plane; the 2 Traction-Loss actuators (100 mm working stroke, Y = &plusmn;255 mm) and the Surge actuator (100 mm, centreline) drive sway, yaw and surge. Slider ranges are the pure-axis travel; combined poses are limited to the actuator strokes (the <code>constrain</code> solver returns conflicting sliders toward centre). Simplifications: the 3 horizontal actuators, their clamps and the Omni Pod move rigidly with the upper layer (no telescoping); the chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails (it will meet the E rails before full pitch/roll, which is what that mounting height does). Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
     "count_noun": "bodies visible",
     "stage_badge": "eRacing-Lab RS ULTIMATE Gen 2 / build123d / open reference"
   },
@@ -171,7 +171,8 @@
         "finish": "red-black",
         "show_upper_frame": true
       },
-      "explode": 0.35
+      "explode": 0.35,
+      "motion": "upper"
     },
     {
       "id": "corner_brackets_red-black",
@@ -211,7 +212,8 @@
         "finish": "red-black",
         "show_suspension_pucks": true
       },
-      "explode": 0.45
+      "explode": 0.45,
+      "motion": "upper"
     },
     {
       "id": "omni_pod_red-black",
@@ -221,7 +223,8 @@
         "finish": "red-black",
         "show_omni_pod": true
       },
-      "explode": 0.15
+      "explode": 0.15,
+      "motion": "upper"
     },
     {
       "id": "pivot_bridge_red-black",
@@ -231,7 +234,8 @@
         "finish": "red-black",
         "show_pivot_bridge": true
       },
-      "explode": 0.3
+      "explode": 0.3,
+      "motion": "upper"
     },
     {
       "id": "vertical_actuators_red-black",
@@ -241,7 +245,8 @@
         "finish": "red-black",
         "show_vertical_actuators": true
       },
-      "explode": 0.95
+      "explode": 0.95,
+      "motion": "rig"
     },
     {
       "id": "horizontal_actuators_red-black",
@@ -251,7 +256,8 @@
         "finish": "red-black",
         "show_horizontal_actuators": true
       },
-      "explode": 0.55
+      "explode": 0.55,
+      "motion": "upper"
     },
     {
       "id": "actuator_mounts_red-black",
@@ -261,7 +267,8 @@
         "finish": "red-black",
         "show_actuator_mounts": true
       },
-      "explode": 0.5
+      "explode": 0.5,
+      "motion": "upper"
     },
     {
       "id": "electronics_red-black",
@@ -281,7 +288,8 @@
         "finish": "red-black",
         "show_chassis_overlay": true
       },
-      "explode": 1.25
+      "explode": 1.25,
+      "motion": "rig"
     },
     {
       "id": "bottom_frame_all-black",
@@ -301,7 +309,8 @@
         "finish": "all-black",
         "show_upper_frame": true
       },
-      "explode": 0.35
+      "explode": 0.35,
+      "motion": "upper"
     },
     {
       "id": "corner_brackets_all-black",
@@ -341,7 +350,8 @@
         "finish": "all-black",
         "show_suspension_pucks": true
       },
-      "explode": 0.45
+      "explode": 0.45,
+      "motion": "upper"
     },
     {
       "id": "omni_pod_all-black",
@@ -351,7 +361,8 @@
         "finish": "all-black",
         "show_omni_pod": true
       },
-      "explode": 0.15
+      "explode": 0.15,
+      "motion": "upper"
     },
     {
       "id": "pivot_bridge_all-black",
@@ -361,7 +372,8 @@
         "finish": "all-black",
         "show_pivot_bridge": true
       },
-      "explode": 0.3
+      "explode": 0.3,
+      "motion": "upper"
     },
     {
       "id": "vertical_actuators_all-black",
@@ -371,7 +383,8 @@
         "finish": "all-black",
         "show_vertical_actuators": true
       },
-      "explode": 0.95
+      "explode": 0.95,
+      "motion": "rig"
     },
     {
       "id": "horizontal_actuators_all-black",
@@ -381,7 +394,8 @@
         "finish": "all-black",
         "show_horizontal_actuators": true
       },
-      "explode": 0.55
+      "explode": 0.55,
+      "motion": "upper"
     },
     {
       "id": "actuator_mounts_all-black",
@@ -391,7 +405,8 @@
         "finish": "all-black",
         "show_actuator_mounts": true
       },
-      "explode": 0.5
+      "explode": 0.5,
+      "motion": "upper"
     },
     {
       "id": "electronics_all-black",
@@ -411,7 +426,8 @@
         "finish": "all-black",
         "show_chassis_overlay": true
       },
-      "explode": 1.25
+      "explode": 1.25,
+      "motion": "rig"
     }
   ],
   "presets": [
@@ -484,7 +500,7 @@
     {
       "id": "on-tk-racing-pro",
       "label": "On a TK Racing Pro chassis",
-      "description": "Full mechanical kit with the TK Racing Pro base frame (40120, 580 x 1450 mm) as a blue reference overlay on the E rails.",
+      "description": "Full mechanical kit with the TK Racing Pro base frame (40120, 580 x 1450 mm) as a blue reference overlay, mounted 50 mm above the E rails.",
       "view": "iso",
       "controls": {
         "finish": "red-black",
@@ -501,6 +517,82 @@
         "show_actuator_mounts": true,
         "show_electronics": false,
         "show_chassis_overlay": true
+      }
+    },
+    {
+      "id": "pose-lean-back",
+      "label": "Pose: full lean back (8.4\u00b0)",
+      "description": "Full lean back: rear actuators at -75 mm, front at +75 mm. Now drag Heave up - the lean returns to centre automatically as heave rises.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": true
+      },
+      "motion": {
+        "pitch": 8.4,
+        "roll": 0.0
+      }
+    },
+    {
+      "id": "pose-heave-up",
+      "label": "Pose: heave up (+75 mm)",
+      "description": "Full +75 mm heave with pitch and roll centred.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": true
+      },
+      "motion": {
+        "heave": 75.0
+      }
+    },
+    {
+      "id": "pose-yaw-right",
+      "label": "Pose: yaw right (10\u00b0)",
+      "description": "Full +10 deg yaw (20 deg total is the published figure); sway is left at 5.5 mm by the TL actuator stroke.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuators": true,
+        "show_horizontal_actuators": true,
+        "show_actuator_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": true
+      },
+      "motion": {
+        "yaw": 10.0
       }
     },
     {
@@ -526,6 +618,86 @@
       }
     }
   ],
+  "motion": {
+    "section": "6-DOF motion (RS ULTIMATE)",
+    "help": "Sliders are centred on neutral. Move the rig one axis at a time; when an actuator reaches its stroke, the other sliders are pulled back toward centre automatically. Double-click a slider to re-centre it.",
+    "center_label": "Center all (neutral pose)",
+    "script": "tools/motion.js",
+    "sliders": [
+      {
+        "id": "heave",
+        "label": "Heave (up / down)",
+        "unit": "mm",
+        "min": -75.0,
+        "max": 75.0,
+        "step": 1.0,
+        "default": 0.0,
+        "precision": 1,
+        "neg_label": "down 75",
+        "pos_label": "up 75"
+      },
+      {
+        "id": "pitch",
+        "label": "Pitch (lean back / nose down)",
+        "unit": "\u00b0",
+        "min": -8.4,
+        "max": 8.4,
+        "step": 0.05,
+        "default": 0.0,
+        "precision": 2,
+        "neg_label": "nose down",
+        "pos_label": "lean back"
+      },
+      {
+        "id": "roll",
+        "label": "Roll (right down / left down)",
+        "unit": "\u00b0",
+        "min": -11.4,
+        "max": 11.4,
+        "step": 0.05,
+        "default": 0.0,
+        "precision": 2,
+        "neg_label": "left down",
+        "pos_label": "right down"
+      },
+      {
+        "id": "surge",
+        "label": "Surge (fore / aft)",
+        "unit": "mm",
+        "min": -50.0,
+        "max": 50.0,
+        "step": 1.0,
+        "default": 0.0,
+        "precision": 1,
+        "neg_label": "forward 50",
+        "pos_label": "rear 50"
+      },
+      {
+        "id": "sway",
+        "label": "Sway (left / right)",
+        "unit": "mm",
+        "min": -50.0,
+        "max": 50.0,
+        "step": 1.0,
+        "default": 0.0,
+        "precision": 1,
+        "neg_label": "left 50",
+        "pos_label": "right 50"
+      },
+      {
+        "id": "yaw",
+        "label": "Yaw (traction loss)",
+        "unit": "\u00b0",
+        "min": -10.0,
+        "max": 10.0,
+        "step": 0.1,
+        "default": 0.0,
+        "precision": 1,
+        "neg_label": "left 10",
+        "pos_label": "right 10"
+      }
+    ]
+  },
   "explode": {
     "enabled": true,
     "max_mm": 420,
