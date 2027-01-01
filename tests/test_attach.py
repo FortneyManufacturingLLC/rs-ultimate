@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+﻿# SPDX-License-Identifier: GPL-3.0-only
 """Placement of the RS ULTIMATE Gen 2 beneath the TK Racing Pro rig."""
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def instances():
 
 def test_offset_and_node_names() -> None:
     assert (TK_RACING_PRO_BASE_WIDTH_MM, TK_RACING_PRO_BASE_LENGTH_MM) == (580.0, 1450.0)
-    assert TK_RACING_PRO_OFFSET_MM == (290.0, 725.0, -170.0)
+    assert TK_RACING_PRO_OFFSET_MM == (290.0, 725.0, -220.0)
     assert (RIG_VERTICAL_ACTUATORS_NODE, RIG_BOTTOM_ASSEMBLY_NODE) == (
         "rs_vertical_actuators",
         "rs_bottom_assembly",
@@ -60,13 +60,14 @@ def test_bottom_assembly_lands_under_the_rig_base_frame(nodes, instances) -> Non
     assert max(xs) == pytest.approx(840.0, abs=1e-3)  # +550 + 290
     assert min(ys) == pytest.approx(30.0, abs=1e-3)  # -695 + 725
     assert max(ys) == pytest.approx(1420.0, abs=1e-3)  # +695 + 725
-    assert min(zs) == pytest.approx(-170.0, abs=1e-3)  # platform underside on the floor
-    assert max(zs) == pytest.approx(44.0, abs=1e-3)  # surge mount block top (RS Z 214)
+    assert min(zs) == pytest.approx(-220.0, abs=1e-3)  # platform underside on the floor
+    assert max(zs) == pytest.approx(-6.0, abs=1e-3)  # surge mount block top (RS Z 214)
+    assert max(zs) < 0.0  # clears the rig base frame, which starts at rig Z 0
 
     by_name = {i.name: i.body.bounding_box() for i in instances}
-    # upper-layer E rails top at rig Z = 0: the rig base frame sits on them
-    assert by_name["upper-rail-E-left"].max.Z == pytest.approx(0.0, abs=1e-3)
-    assert by_name["upper-rail-E-left"].min.Z == pytest.approx(-40.0, abs=1e-3)
+    # E-rail top at rig Z -50: the rig base frame (rig Z 0..120) is clamped to\n    # the vertical actuators 50 mm above the E rails
+    assert by_name["upper-rail-E-left"].max.Z == pytest.approx(-50.0, abs=1e-3)
+    assert by_name["upper-rail-E-left"].min.Z == pytest.approx(-90.0, abs=1e-3)
     # TK Racing Pro base side rails (X 0..40 and 540..580, Y 0..1450, Z 0..120)
     # sit on the E rails: in the rig frame the 80 mm wide E rails span X 0..80
     # (left) and 500..580 (right); the rig's 40 mm side rails occupy the outer
@@ -90,8 +91,8 @@ def test_vertical_actuators_beside_the_base_rails(nodes, instances) -> None:
     ]
     assert centres == [(-86.0, 215.0), (666.0, 215.0), (-86.0, 1235.0), (666.0, 1235.0)]
     for b in boxes:
-        assert b.min.Z == pytest.approx(30.0, abs=1e-3)  # RS puck top 200 -> rig Z 30
-        assert b.max.Z == pytest.approx(610.0, abs=1e-3)  # RS motor top 780 -> rig Z 610
+        assert b.min.Z == pytest.approx(-20.0, abs=1e-3)  # RS puck top 200 -> rig Z -20
+        assert b.max.Z == pytest.approx(560.0, abs=1e-3)  # RS motor top 780 -> rig Z 560
     # 46 mm body clearance / 44 mm mount-block clearance to the rig base side rails
     # (TK X 0..40 and 540..580)
     left = boxes[0]

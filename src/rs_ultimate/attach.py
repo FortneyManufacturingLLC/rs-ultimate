@@ -9,22 +9,31 @@ of the 40120 base frame.  Its base frame is 580 x 1450 x 120 mm (two 40120
 side rails at X 0..40 and 540..580, three 500 mm 40120 crossmembers).
 
 The RS ULTIMATE is in the centred frame of :mod:`rs_ultimate.params`.  In the
-mounted configuration the rig's 40-series base frame rests on the platform's
-E rails, with the four vertical RS actuators standing on the suspension pucks
-and clamped alongside the rig's base side rails:
+mounted configuration the cockpit's 40-series base frame is clamped alongside
+the four vertical RS actuators (which stand on the suspension pucks at the
+platform corners), with its underside 50 mm above the E-rail tops:
 
-* RS origin maps to TK frame **(290, 725, -170)** - the base-frame centreline
-  (X = 290, Y = 725) with the E-rail top (RS Z = 170) at rig Z = 0;
-* the TK Racing Pro base side rails (X 0..40 / 540..580, Y 0..1450, Z 0..120)
-  coincide exactly with the ``tk-racing-pro`` chassis overlay preset (side
-  rails at RS X = +/-270, Y -725..+725, RS Z 170..290);
+* RS origin maps to TK frame **(290, 725, -220)** - the base-frame centreline
+  (X = 290, Y = 725) with the rig base-frame underside (rig Z = 0) at
+  RS Z = 220;
+* the rig base frame is carried by the vertical actuators, not resting on the
+  platform: its side rails (X 0..40 / 540..580, Y 0..1450, rig Z 0..120) run
+  alongside the actuator bodies (actuators span rig Z -20..560).  The 50 mm
+  gap under the base frame (rig Z 0..-50) clears the highest bottom-assembly
+  part, the surge actuator/mount block top at RS Z 214 (rig Z -6): at the
+  "resting on the E rails" height (offset Z = -170) the rig's middle
+  crossmember would cut through the surge actuator by ~49 cm3.  The rig side
+  rails sit directly above the E rails' outer bands (RS X +/-250..290, top at
+  RS Z 170 = rig Z -50), matching the ``tk-racing-pro`` chassis overlay preset
+  in X/Y;
 * the four vertical RS actuators at RS (+/-376, +/-510) land at TK frame
   (-86, 215), (666, 215), (-86, 1235) and (666, 1235): outboard of the base
-  side rails with a 46 mm gap (one eRacing-Lab 40 mm universal spacer);
-* vertical actuators span rig Z 30..610 (RS Z 200..780); the aluminium platform
-  spans rig Z -170..0 and the TL/Surge hardware stays below rig Z 0, so the
-  RS kit sits entirely below/around the rig's base frame, nothing protrudes
-  into the wheel deck, seat rails or superstructure.
+  side rails with a 46 mm body gap (one eRacing-Lab 40 mm universal spacer);
+* vertical actuators span rig Z -20..560 (RS Z 200..780); the aluminium
+  platform spans rig Z -220..-50 and the TL/Surge hardware stays below rig
+  Z -6.  Checked by boolean intersection: no RS body overlaps any TK Racing
+  Pro rig node (rig frame, uprights, wheel mount, side arm, seat rails, PC
+  shelf, keyboard/mouse tray, cup/phone holder, monitor stand).
 
 :func:`rs_nodes_in_tk_frame` returns the two groups used as viewer layers in
 ``tk-racing-pro``:
@@ -52,7 +61,7 @@ TK_RACING_PRO_BASE_LENGTH_MM = 1450.0
 TK_RACING_PRO_OFFSET_MM: tuple[float, float, float] = (
     TK_RACING_PRO_BASE_WIDTH_MM / 2.0,  # 290 mm: centreline across the rig
     TK_RACING_PRO_BASE_LENGTH_MM / 2.0,  # 725 mm: centreline along the rig
-    -170.0,  # E-rail top (RS Z = 170) at rig Z = 0 -> RS Z 0 is rig Z -170
+    -220.0,  # rig underside 50 mm above the E-rail top (RS Z 170 + 50)
 )
 
 #: Viewer node names used by tk-racing-pro.

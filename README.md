@@ -205,24 +205,29 @@ mechanical kit into the two viewer layers:
 
 | Viewer node | Contents | In the rig frame |
 |---|---|---|
-| `rs_vertical_actuators` | 4 vertical RS actuators | Z 30..610, centred at XY (-86, 215), (666, 215), (-86, 1235), (666, 1235) |
-| `rs_bottom_assembly` | 42 solids: extrusion platform + brackets, sliding plates, slick tyres, pucks, Omni Pod, pivot bridge, 2 TL + 1 Surge actuators and mounts | Z -170..44, X -260..840, Y 30..1420 |
+| `rs_vertical_actuators` | 4 vertical RS actuators | Z -20..560, centred at XY (-86, 215), (666, 215), (-86, 1235), (666, 1235) |
+| `rs_bottom_assembly` | 42 solids: extrusion platform + brackets, sliding plates, slick tyres, pucks, Omni Pod, pivot bridge, 2 TL + 1 Surge actuators and mounts | Z -220..-6, X -260..840, Y 30..1420 |
 
 ```python
 from rs_ultimate.attach import rs_nodes_in_tk_frame, TK_RACING_PRO_OFFSET_MM
 
-TK_RACING_PRO_OFFSET_MM          # (290, 725, -170): RS origin in the rig frame
+TK_RACING_PRO_OFFSET_MM          # (290, 725, -220): RS origin in the rig frame
 nodes = rs_nodes_in_tk_frame()   # {"rs_vertical_actuators": [4 Parts], "rs_bottom_assembly": [42 Parts]}
 ```
 
-The rig's 40-series base frame (580 x 1450 x 120 mm, 40120 rails) rests on the
-platform's E rails (E-rail top RS Z = 170 -> rig Z = 0).  The vertical
-actuators stand on the suspension pucks at the platform corners, alongside the
-rig's base side rails: the 80 mm actuator bodies are 46 mm outboard of the
-rails (one 40 mm eRacing-Lab universal spacer).  The TK Racing Pro base frame
-coincides with the `tk-racing-pro` chassis overlay preset, so
-`check_chassis(CHASSIS_PRESETS["tk-racing-pro"])` describes exactly this
-mounted configuration (51 solids with overlay).
+The rig's 40-series base frame (580 x 1450 x 120 mm, 40120 rails) is carried
+by the four vertical RS actuators, which stand on the suspension pucks at the
+platform corners: the 80 mm actuator bodies run alongside the rig's base side
+rails with a 46 mm gap (one 40 mm eRacing-Lab universal spacer).  The rig base
+frame underside is 50 mm above the platform's E-rail tops, leaving clearance
+for the surge actuator and mount block (top at RS Z 214).  At the lower
+"resting on the E rails" height the rig's middle crossmember would cut
+through the surge actuator by ~49 cm3, so the attached position uses the
+50 mm gap.  In X/Y the rig base side rails sit directly above the E rails'
+outer bands (RS X +/-250..290), matching the `tk-racing-pro` chassis overlay
+preset.  Boolean intersection against every TK Racing Pro rig node reports
+no overlaps.  `check_chassis(CHASSIS_PRESETS["tk-racing-pro"])` describes the
+clamp/clearance geometry (46 mm gap, one 40 mm spacer).
 
 **Adding a cockpit**: copy a preset's `ChassisSpec` in `src/rs_ultimate/chassis.py`
 with your rail profile, centreline, length, crossmembers and actuator spacing,
