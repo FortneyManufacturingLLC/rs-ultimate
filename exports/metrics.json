@@ -15,8 +15,8 @@
       1390.0,
       780.0
     ],
-    "solid_count": 46,
-    "volume_mm3": 46469533.0559
+    "solid_count": 53,
+    "volume_mm3": 45586363.3053
   },
   "assembly_with_electronics": {
     "max_mm": [
@@ -34,8 +34,8 @@
       1792.5,
       780.0
     ],
-    "solid_count": 55,
-    "volume_mm3": 58790147.327
+    "solid_count": 62,
+    "volume_mm3": 57906977.5764
   },
   "chassis": {
     "generic-40-series-overlay": {
@@ -92,8 +92,8 @@
         1450.0,
         780.0
       ],
-      "solid_count": 51,
-      "volume_mm3": 54646429.6772
+      "solid_count": 58,
+      "volume_mm3": 53763259.9266
     },
     "tk-racing-pro-overlay": {
       "max_mm": [
@@ -325,7 +325,7 @@
       "solid_count": 1,
       "volume_mm3": 1232547.0446
     },
-    "rs-actuator-horizontal": {
+    "rs-actuator-body": {
       "max_mm": [
         42.0,
         42.0,
@@ -334,34 +334,53 @@
       "min_mm": [
         -42.0,
         -42.0,
+        118.0
+      ],
+      "size_mm": [
+        84.0,
+        84.0,
+        462.0
+      ],
+      "solid_count": 1,
+      "volume_mm3": 2632598.8877
+    },
+    "rs-actuator-rod-horizontal": {
+      "max_mm": [
+        20.0,
+        12.0,
+        215.0
+      ],
+      "min_mm": [
+        -20.0,
+        -12.0,
         -20.0
       ],
       "size_mm": [
-        84.0,
-        84.0,
-        600.0
+        40.0,
+        24.0,
+        235.0
       ],
       "solid_count": 1,
-      "volume_mm3": 2821928.2221
+      "volume_mm3": 65476.9352
     },
-    "rs-actuator-vertical": {
+    "rs-actuator-rod-vertical": {
       "max_mm": [
-        42.0,
-        42.0,
-        580.0
+        26.5,
+        26.5,
+        215.0
       ],
       "min_mm": [
-        -42.0,
-        -42.0,
+        -26.5,
+        -26.5,
         0.0
       ],
       "size_mm": [
-        84.0,
-        84.0,
-        580.0
+        53.0,
+        53.0,
+        215.0
       ],
       "solid_count": 1,
-      "volume_mm3": 2845909.6256
+      "volume_mm3": 85407.5997
     },
     "servo-driver": {
       "max_mm": [

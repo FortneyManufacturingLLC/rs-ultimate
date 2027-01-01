@@ -237,22 +237,20 @@ def build_surge_clevis(p: RSParams = RS) -> Part:
 # ---------------------------------------------------------------------------
 
 
-def build_rs_actuator(end: str = "knob", p: RSParams = RS) -> Part:
-    """RS-series 150 mm linear servo actuator blockout, axis +Z.
+def build_rs_actuator_rod(end: str = "knob", p: RSParams = RS) -> Part:
+    """RS-series actuator piston rod with its rod end (the moving piece), axis +Z.
 
-    Published envelope: 80 x 80 x 580 mm including the 80 mm flange servo
-    motor.  ``end="knob"`` is the vertical actuator (black conical rod foot);
-    ``end="eye"`` is the RS SOLO / COMPETITION horizontal actuator with a rod
-    end eyelet.  Local frame: rod-end centre (eye or foot tip) at z = 0, motor
-    top at z = 580.
+    ``end="knob"`` is the vertical actuator (conical foot, z = 0..30); ``end="eye"``
+    is the horizontal actuator (rod-end eyelet, centre at z = 0, ring Ø40 x 22 mm).
+    Local frame: rod-end centre at z = 0.  The Ø16 rod runs up to
+    ``actuator_rod_top_z_mm`` (215 mm) so its upper part stays hidden inside the
+    cylinder assembly through the whole ±75 mm stroke (it telescopes in the viewer).
     """
-    size = p.actuator_size_mm  # 80
-    half = size / 2.0
-
-    # --- rod end ---------------------------------------------------------
     if end == "eye":
         part = Pos(0, 0, 0) * Rot(90, 0, 0) * Cylinder(20.0, 22.0)
         part -= Pos(0, 0, 0) * Rot(90, 0, 0) * Cylinder(9.0, 30.0)
+        part += Pos(0, 0, 21.0) * Cylinder(12.0, 26.0)  # hub z 8..34 joining ring and rod
+        rod_bottom = 20.0
     elif end == "knob":
         foot_profile = [
             (0.0, 0.0),
@@ -266,18 +264,39 @@ def build_rs_actuator(end: str = "knob", p: RSParams = RS) -> Part:
         ]
         face = Plane.XZ * Polygon(*[(r, z) for r, z in foot_profile], align=None)
         part = revolve(face, Axis.Z)
+        rod_bottom = 8.0
     else:
         raise ValueError(f"unknown actuator end {end!r}; choose 'knob' or 'eye'")
+    top = p.actuator_rod_top_z_mm
+    part += Pos(0, 0, (rod_bottom + top) / 2.0) * Cylinder(
+        p.actuator_rod_d_mm / 2.0, top - rod_bottom
+    )
+    return part
 
-    # --- piston rod (z 8..100) ------------------------------------------
-    part += Pos(0, 0, 54.0) * Cylinder(p.actuator_rod_d_mm / 2.0, 92.0)
 
-    # --- front end cap (z 88..116) --------------------------------------
-    part += Pos(0, 0, 88.0) * _rounded_square(size, 10.0, 28.0)
+def build_rs_actuator_body(p: RSParams = RS) -> Part:
+    """RS-series actuator cylinder assembly (the piece the rod slides into), axis +Z.
 
-    # --- extruded aluminium body (z 116..408) ----------------------------
-    body = Pos(0, 0, 116.0) * _rounded_square(size, 10.0, 292.0)
-    z_mid, z_len = 262.0, 274.0
+    Front end cap, grooved 80 x 80 mm extruded body, motor-mount block (with the
+    trunnion centre at ``actuator_trunnion_z_mm`` = 450 mm), 80 mm flange servo
+    motor and rear cap.  Local frame: rod-end centre at z = 0, body spans
+    z = 118..580 mm (so at the neutral mid-stroke position the rod is exposed
+    between the rod end and the front cap and can extend/retract ±75 mm).
+    """
+    size = p.actuator_size_mm  # 80
+    half = size / 2.0
+    cap_bottom = p.actuator_front_cap_z_mm  # 118
+    cap_height = 28.0
+
+    # --- front end cap (z 118..146) --------------------------------------
+    part = Pos(0, 0, cap_bottom) * _rounded_square(size, 10.0, cap_height)
+
+    # --- extruded aluminium body (z 145..416, 1 mm overlap into the cap) --
+    body_top = 416.0
+    body = Pos(0, 0, cap_bottom + cap_height - 1.0) * _rounded_square(
+        size, 10.0, body_top - (cap_bottom + cap_height - 1.0)
+    )
+    z_mid, z_len = 281.0, 256.0
     for sign in (1.0, -1.0):
         for yc, width, depth in ((0.0, 18.0, 3.5), (27.0, 6.0, 3.0), (-27.0, 6.0, 3.0)):
             body -= Pos(sign * (half - depth / 2.0 + 1.0), yc, z_mid) * Box(
@@ -289,19 +308,27 @@ def build_rs_actuator(end: str = "knob", p: RSParams = RS) -> Part:
             )
     part += body
 
-    # --- motor mount block (z 402..470) ----------------------------------
-    mount = Pos(0, 0, 402.0) * _rounded_square(size + 4.0, 9.0, 68.0)
-    mount -= Pos(0, 0, 436.0) * Box(44.0, 120.0, 30.0)  # window through Y
-    mount -= Pos(0, 0, 436.0) * Box(120.0, 44.0, 30.0)  # window through X
+    # --- motor mount block (z 415..484; trunnion centre at 450) ------------
+    trunnion = p.actuator_trunnion_z_mm
+    mount_bottom = body_top - 1.0
+    mount_height = trunnion + 34.0 - mount_bottom  # 68 mm, symmetric about the trunnion
+    mount = Pos(0, 0, mount_bottom) * _rounded_square(size + 4.0, 9.0, mount_height)
+    mount -= Pos(0, 0, trunnion) * Box(44.0, 120.0, 30.0)  # window through Y
+    mount -= Pos(0, 0, trunnion) * Box(120.0, 44.0, 30.0)  # window through X
     part += mount
 
-    # --- 80 mm flange servo motor (z 470..554) + fins + round cap --------
-    motor = Pos(0, 0, 470.0) * _rounded_square(size - 4.0, 10.0, 82.0)
+    # --- 80 mm flange servo motor (z 483..566) + fins + round cap (to 580) --
+    motor = Pos(0, 0, mount_bottom + mount_height - 1.0) * _rounded_square(size - 4.0, 10.0, 83.0)
     for i in range(6):
-        motor += Pos(0, 0, 476.0 + i * 8.5) * _rounded_square(size, 10.0, 3.6)
-    motor += Pos(0, 0, 565.0) * Cylinder(37.0, 30.0)  # z 550..580
+        motor += Pos(0, 0, 490.0 + i * 8.5) * _rounded_square(size, 10.0, 3.6)
+    motor += Pos(0, 0, 563.0) * Cylinder(37.0, 34.0)  # z 546..580
     part += motor
     return part
+
+
+def build_rs_actuator(end: str = "knob", p: RSParams = RS) -> Part:
+    """Combined (legacy single-piece) RS-series actuator: rod unioned with its body."""
+    return build_rs_actuator_body(p) + build_rs_actuator_rod(end, p)
 
 
 def build_tl_clevis(p: RSParams = RS) -> Part:
@@ -431,6 +458,8 @@ __all__ = [
     "build_pivot_bridge",
     "build_power_unit",
     "build_rs_actuator",
+    "build_rs_actuator_body",
+    "build_rs_actuator_rod",
     "build_servo_driver",
     "build_slick_tire",
     "build_sliding_plate",

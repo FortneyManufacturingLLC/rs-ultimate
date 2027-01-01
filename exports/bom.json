@@ -1,16 +1,23 @@
 [
   {
     "category": "actuators",
-    "material": "RS series linear actuator, 150 mm stroke (100 mm used), 80 x 80 x 580 mm",
+    "material": "RS series actuator cylinder assembly: 80 x 80 mm body, motor mount, 80 mm flange 750 W servo",
+    "modelled": 7,
+    "part": "rs-actuator-body",
+    "quantity": 7
+  },
+  {
+    "category": "actuators",
+    "material": "RS series actuator piston rod + rod-end eyelet, 100 mm working stroke",
     "modelled": 3,
-    "part": "rs-actuator-horizontal",
+    "part": "rs-actuator-rod-horizontal",
     "quantity": 3
   },
   {
     "category": "actuators",
-    "material": "RS series linear actuator, 150 mm stroke, 80 x 80 x 580 mm",
+    "material": "RS series actuator piston rod + conical foot, 150 mm stroke",
     "modelled": 4,
-    "part": "rs-actuator-vertical",
+    "part": "rs-actuator-rod-vertical",
     "quantity": 4
   },
   {

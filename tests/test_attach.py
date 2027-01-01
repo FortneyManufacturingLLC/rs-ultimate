@@ -37,15 +37,16 @@ def test_offset_and_node_names() -> None:
 
 def test_two_viewer_groups(nodes, instances) -> None:
     assert set(nodes) == {"rs_vertical_actuators", "rs_bottom_assembly"}
-    assert len(nodes["rs_vertical_actuators"]) == 4
-    assert len(nodes["rs_bottom_assembly"]) == 42  # 46 mechanical solids - 4 actuators
-    assert len(instances) == 46
+    assert len(nodes["rs_vertical_actuators"]) == 8  # 4 cylinder assemblies + 4 piston rods
+    assert len(nodes["rs_bottom_assembly"]) == 45  # 53 mechanical solids - 8 vertical actuator pieces
+    assert len(instances) == 53
     for key, shapes in nodes.items():
         assert shapes, key
         assert all(len(s.solids()) == 1 and s.is_valid for s in shapes), key
     keys = [i.part_key for i in instances]
-    assert keys.count("rs-actuator-vertical") == 4
-    assert keys.count("rs-actuator-horizontal") == 3
+    assert keys.count("rs-actuator-body") == 7  # 4 vertical + 2 TL + 1 surge
+    assert keys.count("rs-actuator-rod-vertical") == 4
+    assert keys.count("rs-actuator-rod-horizontal") == 3
     assert keys.count("extrusion-40120-1100") == 4
     assert "amc-controller" not in keys  # electronics are not part of the rig layers
 
@@ -83,16 +84,25 @@ def test_bottom_assembly_lands_under_the_rig_base_frame(nodes, instances) -> Non
 
 def test_vertical_actuators_beside_the_base_rails(nodes, instances) -> None:
     actuators = nodes["rs_vertical_actuators"]
-    boxes = sorted(
-        (s.bounding_box() for s in actuators), key=lambda b: (round(b.min.Y), round(b.min.X))
+    all_boxes = sorted(
+        (s.bounding_box() for s in actuators), key=lambda b: (round(b.min.Y), round(b.min.X), round(b.max.Z))
     )
-    centres = [
-        (round((b.min.X + b.max.X) / 2, 3), round((b.min.Y + b.max.Y) / 2, 3)) for b in boxes
-    ]
-    assert centres == [(-86.0, 215.0), (666.0, 215.0), (-86.0, 1235.0), (666.0, 1235.0)]
-    for b in boxes:
+    # each of the 4 corners has a cylinder assembly + a piston rod (same centre)
+    centres = sorted(
+        {((round((b.min.X + b.max.X) / 2, 3), round((b.min.Y + b.max.Y) / 2, 3))) for b in all_boxes}
+    )
+    assert centres == [(-86.0, 215.0), (-86.0, 1235.0), (666.0, 215.0), (666.0, 1235.0)]
+    bodies = [b for b in all_boxes if b.max.Z > 400.0]
+    rods = [b for b in all_boxes if b.max.Z <= 400.0]
+    assert len(bodies) == 4 and len(rods) == 4
+    for b in rods:
         assert b.min.Z == pytest.approx(-20.0, abs=1e-3)  # RS puck top 200 -> rig Z -20
+        assert b.max.Z == pytest.approx(195.0, abs=1e-3)  # RS rod top 415 -> rig Z 195
+    for b in bodies:
+        assert b.min.Z == pytest.approx(98.0, abs=1e-3)  # RS front cap 318 -> rig Z 98
         assert b.max.Z == pytest.approx(560.0, abs=1e-3)  # RS motor top 780 -> rig Z 560
+    # clearance checks below use the 4 cylinder assemblies (the widest pieces)
+    boxes = bodies
     # 46 mm body clearance / 44 mm mount-block clearance to the rig base side rails
     # (TK X 0..40 and 540..580)
     left = boxes[0]

@@ -39,12 +39,14 @@ platform corners), with its underside 50 mm above the E-rail tops:
 ``tk-racing-pro``:
 
 ``rs_vertical_actuators``
-    the four vertical RS actuators (80 x 80 x 580 mm each);
+    the four vertical RS actuators, each now two solids (cylinder assembly +
+    piston rod with conical foot): 8 solids;
 ``rs_bottom_assembly``
     everything else in the mechanical kit: the 11-extrusion aluminium platform
     with its 8 corner brackets, sliding plates, slick tyres, suspension pucks,
-    Omni Pod, pivot bridge, the 2 Traction-Loss + 1 Surge actuators and their
-    clamps (42 solids).  Electronics are not included.
+    Omni Pod, pivot bridge, the 2 Traction-Loss + 1 Surge actuators (each a
+    cylinder assembly + piston rod) and their clamps (45 solids).  Electronics
+    are not included.
 """
 from __future__ import annotations
 
@@ -96,7 +98,7 @@ def rs_nodes_in_tk_frame(
     for inst in rs_instances_in_tk_frame(p, offset_mm):
         node = (
             RIG_VERTICAL_ACTUATORS_NODE
-            if inst.part_key == "rs-actuator-vertical"
+            if inst.name.startswith("vertical-actuator")
             else RIG_BOTTOM_ASSEMBLY_NODE
         )
         nodes[node].append(inst.body)

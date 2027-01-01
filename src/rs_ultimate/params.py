@@ -167,6 +167,12 @@ class RSParams:
     actuator_stroke_mm: float = 150.0  # auxiliary RS actuators run ~100 mm
     auxiliary_stroke_mm: float = 100.0
     actuator_rod_d_mm: float = 16.0
+    # Two-piece actuator layout (rod-end centre at local z = 0, motor top at 580 m):
+    # the cylinder assembly starts at the front cap and the piston rod runs up to
+    # actuator_rod_top_z_mm, staying hidden inside the body through the stroke.
+    actuator_front_cap_z_mm: float = 118.0
+    actuator_trunnion_z_mm: float = 450.0  # motor-mount block centre (pivot axis)
+    actuator_rod_top_z_mm: float = 215.0
     vertical_actuator_count: int = 4
     horizontal_actuator_count: int = 3
 

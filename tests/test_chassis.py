@@ -56,7 +56,7 @@ def test_spacing_moves_pucks_rings_and_actuators_not_the_plates() -> None:
     assert isinstance(custom, RSParams) and custom is not RS
     assert (RS.actuator_spacing_x_mm, RS.actuator_spacing_y_mm) == (752.0, 1020.0)
     instances = build_instances(custom)
-    assert len(instances) == 46
+    assert len(instances) == 53
     assert all(len(i.body.solids()) == 1 and i.body.is_valid for i in instances)
     by_name = {i.name: i.body.bounding_box() for i in instances}
 
@@ -66,17 +66,32 @@ def test_spacing_moves_pucks_rings_and_actuators_not_the_plates() -> None:
         ("rear-right", (400.0, 540.0)),
         ("rear-left", (-400.0, 540.0)),
     ):
-        for prefix in ("suspension-puck", "slick-tire", "vertical-actuator"):
-            bb = by_name[f"{prefix}-{corner}"]
-            assert (bb.min.X + bb.max.X) / 2 == pytest.approx(sx, abs=1e-6), f"{prefix}-{corner}"
-            assert (bb.min.Y + bb.max.Y) / 2 == pytest.approx(sy, abs=1e-6), f"{prefix}-{corner}"
+        names = (
+            f"suspension-puck-{corner}",
+            f"slick-tire-{corner}",
+            f"vertical-actuator-{corner}-body",
+            f"vertical-actuator-{corner}-rod",
+        )
+        for name in names:
+            bb = by_name[name]
+            assert (bb.min.X + bb.max.X) / 2 == pytest.approx(sx, abs=1e-6), name
+            assert (bb.min.Y + bb.max.Y) / 2 == pytest.approx(sy, abs=1e-6), name
     # sliding plates stay bolted to the bottom-layer A sleds
     plate = by_name["sliding-plate-front-left"]
     assert (plate.min.X + plate.max.X) / 2 == pytest.approx(-283.0, abs=1e-6)
     assert (plate.min.Y + plate.max.Y) / 2 == pytest.approx(-559.5, abs=1e-6)
     # the central hardware does not depend on the actuator spacing
     base_boxes = {i.name: i.body.bounding_box() for i in build_instances(RS)}
-    for name in ("omni-pod", "pivot-bridge", "surge-actuator", "tl-actuator-rear", "tl-actuator-front"):
+    for name in (
+        "omni-pod",
+        "pivot-bridge",
+        "surge-actuator-body",
+        "surge-actuator-rod",
+        "tl-actuator-rear-body",
+        "tl-actuator-rear-rod",
+        "tl-actuator-front-body",
+        "tl-actuator-front-rod",
+    ):
         base = base_boxes[name]
         moved = by_name[name]
         assert moved.min.X == pytest.approx(base.min.X, abs=1e-6)
@@ -218,4 +233,4 @@ def test_committed_chassis_exports() -> None:
     import json
 
     on_platform = json.loads((root / "exports" / "metrics.json").read_text(encoding="utf-8"))
-    assert on_platform["chassis"]["tk-racing-pro-on-platform"]["solid_count"] == 51
+    assert on_platform["chassis"]["tk-racing-pro-on-platform"]["solid_count"] == 58
