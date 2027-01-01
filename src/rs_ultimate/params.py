@@ -153,6 +153,13 @@ class RSParams:
     z_d_top_mm: float = 130.0  # "130 mm" in the official side view
     z_e_top_mm: float = 170.0
     z_puck_top_mm: float = 200.0
+    # Mounted cockpit base-frame underside (RS Z): the base frame is clamped along the
+    # vertical actuator bodies instead of resting just above the platform.  At 300 mm it
+    # overlaps the actuator front cap/body (RS 318..780) and the rigid frame keeps at least
+    # ~25 mm clearance to the pucks (top RS 200) and E rails through the whole heave /
+    # pitch / roll envelope (heave -75 lowers the underside to 225 mm before tilt; checked
+    # with the actual 40120 frame and the 6-DOF kinematics over the spacing range).
+    z_mounted_base_mm: float = 300.0
 
     # --- pivot bridge / Omni Pod -----------------------------------------
     bridge_length_x_mm: float = 460.0

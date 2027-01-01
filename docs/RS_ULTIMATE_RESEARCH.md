@@ -398,10 +398,22 @@ wide spacing with max roll / pitch, max lean-back + roll, heave ±75): the only
 remaining overlap is the intentional piston rod inside its own cylinder.
 
 The chassis overlay in the viewer is the TK Racing Pro base frame at the mounted
-height used by `rs_ultimate.attach` (underside 50 mm above the E-rail tops).
-The sliders therefore show the actuator-limited envelope of the rig at the
-chosen spacing; whatever else the cockpit could collide with at that pose
-(including the E rails below a low-mounted base frame) is visible in the view.
+height used by `rs_ultimate.attach`: underside at **RS Z 300 mm** (130 mm above
+the E-rail tops, `RSParams.z_mounted_base_mm`), clamped along the vertical
+actuator bodies (frame RS Z 300..420 overlaps the actuator front cap/body at
+RS Z 318..780).  The height was chosen by sweeping the rigid 40120 frame
+(580 x 1450 x 120, rear/front crossmembers at Y ±705) through the full
+heave/pitch/roll envelope (|heave| + |pitchW| + |rollW| <= 75 with
+pitchW = pitch·spanY/2, rollW = roll·spanX/2) at every spacing, against the
+highest obstacles under it (pucks top RS Z 200, E rails 170, pucks reach under
+the side rails at narrow spacing).  Minimum clearance is ~25 mm (heave -75
+alone puts the underside at 225 mm); the previous 50 mm-above-E-rails mount
+(RS Z 220) was ~55 mm short at full lean + heave, and the earlier `attach`
+offset Z = -220 inherited that collision.  Boolean intersection of the overlay
+with all RS parts is empty at the extreme poses, and no TK Racing Pro rig node
+overlaps the RS at the new offset.  The sliders therefore show the
+actuator-limited envelope of the rig at the chosen spacing with the base frame
+staying clear of the platform.
 
 ## 4. Assumptions, approximations and known unknowns
 

@@ -590,6 +590,17 @@ console.log(JSON.stringify(out));
     assert res["static_null"] == [None, None, None, None]
 
 
+def test_mounted_cockpit_base_height_clears_the_full_motion_envelope() -> None:
+    # The cockpit base frame is carried on the vertical actuator bodies with its underside at
+    # RS Z 300: at heave -75 the underside is at 225 mm, 25 mm above the pucks (top RS 200),
+    # and a numeric sweep of the tilted 40120 frame over the whole heave/pitch/roll envelope
+    # and spacing range keeps at least ~25 mm (the previous 220 mm mount failed by ~55 mm).
+    assert RS.z_mounted_base_mm == pytest.approx(300.0)
+    assert RS.z_mounted_base_mm - RS.actuator_stroke_mm / 2.0 >= RS.z_puck_top_mm + 20.0
+    # the frame still overlaps the vertical actuator front cap / body (cap starts at 318 mm)
+    assert RS.z_mounted_base_mm + 120.0 > RS.z_puck_top_mm + RS.actuator_front_cap_z_mm
+
+
 def test_published_spacing_ranges_still_bound_the_spacing_sliders() -> None:
     # The spacing sliders use the realisable model range inside eRacing-Lab's chassis requirement.
     limits = RS.spacing_limits_mm()

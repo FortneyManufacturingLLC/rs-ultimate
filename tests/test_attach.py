@@ -28,7 +28,8 @@ def instances():
 
 def test_offset_and_node_names() -> None:
     assert (TK_RACING_PRO_BASE_WIDTH_MM, TK_RACING_PRO_BASE_LENGTH_MM) == (580.0, 1450.0)
-    assert TK_RACING_PRO_OFFSET_MM == (290.0, 725.0, -220.0)
+    assert TK_RACING_PRO_OFFSET_MM == (290.0, 725.0, -300.0)
+    assert -TK_RACING_PRO_OFFSET_MM[2] == pytest.approx(RS.z_mounted_base_mm)
     assert (RIG_VERTICAL_ACTUATORS_NODE, RIG_BOTTOM_ASSEMBLY_NODE) == (
         "rs_vertical_actuators",
         "rs_bottom_assembly",
@@ -60,18 +61,20 @@ def test_bottom_assembly_lands_under_the_rig_base_frame(nodes, instances) -> Non
     assert max(xs) == pytest.approx(840.0, abs=1e-3)  # +550 + 290
     assert min(ys) == pytest.approx(30.0, abs=1e-3)  # -695 + 725
     assert max(ys) == pytest.approx(1420.0, abs=1e-3)  # +695 + 725
-    assert min(zs) == pytest.approx(-220.0, abs=1e-3)  # platform underside on the floor
-    assert max(zs) == pytest.approx(-4.0, abs=1e-3)  # surge mount block top (RS Z 216)
-    assert max(zs) < 0.0  # clears the rig base frame, which starts at rig Z 0
+    assert min(zs) == pytest.approx(-300.0, abs=1e-3)  # platform underside on the floor (RS Z 0)
+    assert max(zs) == pytest.approx(-84.0, abs=1e-3)  # surge mount block top (RS Z 216)
+    assert max(zs) < 0.0  # clears the rig base frame, which starts at rig Z 0 (RS Z 300)
 
     by_name = {i.name: i.body.bounding_box() for i in instances}
-    # E-rail top at rig Z -50: the rig base frame (rig Z 0..120) is clamped to\n    # the vertical actuators 50 mm above the E rails
-    assert by_name["upper-rail-E-left"].max.Z == pytest.approx(-50.0, abs=1e-3)
-    assert by_name["upper-rail-E-left"].min.Z == pytest.approx(-90.0, abs=1e-3)
+    # E-rail top at rig Z -130: the rig base frame (rig Z 0..120, RS Z 300..420) is
+    # clamped along the vertical actuator bodies 130 mm above the E rails, high
+    # enough to clear the pucks (RS Z 200) through the full heave/pitch/roll envelope
+    assert by_name["upper-rail-E-left"].max.Z == pytest.approx(-130.0, abs=1e-3)
+    assert by_name["upper-rail-E-left"].min.Z == pytest.approx(-170.0, abs=1e-3)
     # TK Racing Pro base side rails (X 0..40 and 540..580, Y 0..1450, Z 0..120)
-    # sit on the E rails: in the rig frame the 80 mm wide E rails span X 0..80
-    # (left) and 500..580 (right); the rig's 40 mm side rails occupy the outer
-    # 40 mm of each E rail, matching the tk-racing-pro chassis overlay preset.
+    # sit above the E rails: in the rig frame the 80 mm wide E rails span X 0..80
+    # (left) and 500..580 (right); the rig's 40 mm side rails are directly above the
+    # outer 40 mm of each E rail, matching the tk-racing-pro chassis overlay preset.
     e_left = by_name["upper-rail-E-left"]
     e_right = by_name["upper-rail-E-right"]
     assert (e_left.min.X, e_left.max.X) == (pytest.approx(0.0, abs=1e-3), pytest.approx(80.0, abs=1e-3))
@@ -95,11 +98,11 @@ def test_vertical_actuators_beside_the_base_rails(nodes, instances) -> None:
     rods = [b for b in all_boxes if b.max.Z <= 400.0]
     assert len(bodies) == 4 and len(rods) == 4
     for b in rods:
-        assert b.min.Z == pytest.approx(-20.0, abs=1e-3)  # RS puck top 200 -> rig Z -20
-        assert b.max.Z == pytest.approx(195.0, abs=1e-3)  # RS rod top 415 -> rig Z 195
+        assert b.min.Z == pytest.approx(-100.0, abs=1e-3)  # RS puck top 200 -> rig Z -100
+        assert b.max.Z == pytest.approx(115.0, abs=1e-3)  # RS rod top 415 -> rig Z 115
     for b in bodies:
-        assert b.min.Z == pytest.approx(98.0, abs=1e-3)  # RS front cap 318 -> rig Z 98
-        assert b.max.Z == pytest.approx(560.0, abs=1e-3)  # RS motor top 780 -> rig Z 560
+        assert b.min.Z == pytest.approx(18.0, abs=1e-3)  # RS front cap 318 -> rig Z 18
+        assert b.max.Z == pytest.approx(480.0, abs=1e-3)  # RS motor top 780 -> rig Z 480
     # clearance checks below use the 4 cylinder assemblies (the widest pieces)
     boxes = bodies
     # 46 mm body clearance / 44 mm mount-block clearance to the rig base side rails
