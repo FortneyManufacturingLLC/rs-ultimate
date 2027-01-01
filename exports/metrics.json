@@ -15,8 +15,8 @@
       1390.0,
       780.0
     ],
-    "solid_count": 54,
-    "volume_mm3": 45640308.4496
+    "solid_count": 53,
+    "volume_mm3": 45661812.4496
   },
   "assembly_with_electronics": {
     "max_mm": [
@@ -34,8 +34,8 @@
       1792.5,
       780.0
     ],
-    "solid_count": 63,
-    "volume_mm3": 57960922.7207
+    "solid_count": 62,
+    "volume_mm3": 57982426.7207
   },
   "chassis": {
     "generic-40-series-overlay": {
@@ -92,8 +92,8 @@
         1450.0,
         780.0
       ],
-      "solid_count": 59,
-      "volume_mm3": 53817205.0709
+      "solid_count": 58,
+      "volume_mm3": 53838709.0709
     },
     "tk-racing-pro-overlay": {
       "max_mm": [
@@ -455,8 +455,8 @@
         30.0,
         146.0
       ],
-      "solid_count": 2,
-      "volume_mm3": 194394.3426
+      "solid_count": 1,
+      "volume_mm3": 215898.3426
     },
     "suspension-puck": {
       "max_mm": [

@@ -389,7 +389,7 @@ def build_surge_riser(p: RSParams = RS) -> Part:
     """
     pivot_z = p.surge_axis_z_mm - p.z_bottom_top_mm  # 134
     part = Pos(0, -18.0, 5.0) * Box(124.0, 24.0, 10.0)  # base on the B crossmember, x -62..62
-    part += Pos(0, -14.0, 50.0) * Box(100.0, 14.0, 80.0)  # web z 10..90 (world 50..130)
+    part += Pos(0, -14.0, 50.0) * Box(124.0, 14.0, 80.0)  # web x -62..62, z 10..90 (world 50..130)
     for sx in (-1.0, 1.0):
         # inner faces at x = +/-52: the 84 mm mount block swings up to ~13 deg in plan around
         # the pivot (corners reach ~48 mm half-width), so the cheeks keep clear of it
