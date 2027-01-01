@@ -52,21 +52,60 @@ OVERLAY_PRESET = "tk-racing-pro"
 #: 50 mm above the E-rail tops (the mounted configuration of rs_ultimate.attach).
 OVERLAY_Z_BASE_MM = RS.z_e_top_mm + 50.0
 
-#: 6-DOF motion groups driven by tools/motion.js (hardware-viewer "motion" manifest feature).
-#: Nodes not listed stay static.  "upper" follows the 3 horizontal actuators (surge/sway/yaw);
-#: "rig" additionally follows the 4 vertical actuators (heave/pitch/roll).  Vertical actuator
-#: bodies move with the rig while their piston rods stay on the pucks ("upper"), so the rods
-#: visibly extend; each TL / Surge cylinder assembly pivots about its trunnion while its piston
-#: rod follows the upper-layer clevis.  The black slick rings ride with the upper layer too.
+#: Corner name (assembly instance suffix) -> short viewer key.
+CORNER_KEYS: dict[str, str] = {
+    "front-left": "fl",
+    "front-right": "fr",
+    "rear-right": "rr",
+    "rear-left": "rl",
+}
+
+_ACTUATOR_SPACING_LIMITS = RS.spacing_limits_mm()
+_SPAN_X_LO, _SPAN_X_HI = _ACTUATOR_SPACING_LIMITS["x_effective"]
+_SPAN_Y_LO, _SPAN_Y_HI = _ACTUATOR_SPACING_LIMITS["y_effective"]
+
+#: Sidebar layer categories (one checkbox each) -> GLB node names.  The four vertical-actuator
+#: stations (slick ring, suspension puck, cylinder assembly, piston rod) are split per corner so
+#: the viewer can move them when the actuator spacing changes and anchor each vertical rod on its
+#: own puck.  Spacing-independent hardware stays one node per category.
+LAYER_NODES: dict[str, tuple[str, ...]] = {
+    "bottom_frame": ("bottom_frame",),
+    "upper_frame": ("upper_frame",),
+    "corner_brackets": ("corner_brackets",),
+    "sliding_plates": ("sliding_plates",),
+    "slick_tires": tuple(f"slick_tire_{k}" for k in CORNER_KEYS.values()),
+    "suspension_pucks": tuple(f"suspension_puck_{k}" for k in CORNER_KEYS.values()),
+    "omni_pod": ("omni_pod",),
+    "pivot_bridge": ("pivot_bridge",),
+    "vertical_actuator_bodies": tuple(f"vertical_actuator_body_{k}" for k in CORNER_KEYS.values()),
+    "vertical_actuator_rods": tuple(f"vertical_actuator_rod_{k}" for k in CORNER_KEYS.values()),
+    "tl_actuator_rear_body": ("tl_actuator_rear_body",),
+    "tl_actuator_rear_rod": ("tl_actuator_rear_rod",),
+    "tl_actuator_front_body": ("tl_actuator_front_body",),
+    "tl_actuator_front_rod": ("tl_actuator_front_rod",),
+    "surge_actuator_body": ("surge_actuator_body",),
+    "surge_actuator_rod": ("surge_actuator_rod",),
+    "actuator_upper_mounts": ("actuator_upper_mounts",),
+    "actuator_lower_mounts": ("actuator_lower_mounts",),
+    "electronics": ("electronics",),
+    "chassis_overlay": ("chassis_overlay",),
+}
+LAYER_ORDER: tuple[str, ...] = tuple(LAYER_NODES)
+NODE_ORDER: tuple[str, ...] = tuple(n for layer in LAYER_ORDER for n in LAYER_NODES[layer])
+NODE_TO_LAYER: dict[str, str] = {n: layer for layer, nodes in LAYER_NODES.items() for n in nodes}
+
+#: Motion groups driven by tools/motion.js (hardware-viewer "motion" manifest feature).
+#: Nodes not listed stay static.  "upper" = surge/sway/yaw (upper layer, slick rings, pucks,
+#: Omni Pod, pivot bridge, upper clevises); "rig" = upper + heave/pitch/roll (chassis overlay).
+#: The per-corner groups add the vertical-actuator spacing offset.  Vertical rods stay anchored
+#: on their pucks but take the rig rotation (so they align with the tilted cylinder); each TL /
+#: Surge cylinder assembly pivots about its fixed motor-end trunnion while its piston rod
+#: follows the upper-layer clevis and stays collinear with the body.
 MOTION_GROUPS: dict[str, str] = {
     "upper_frame": "upper",
-    "slick_tires": "upper",
-    "suspension_pucks": "upper",
     "omni_pod": "upper",
     "pivot_bridge": "upper",
     "actuator_upper_mounts": "upper",
-    "vertical_actuator_rods": "upper",
-    "vertical_actuator_bodies": "rig",
     "chassis_overlay": "rig",
     "tl_actuator_rear_body": "tl_rear_body",
     "tl_actuator_rear_rod": "tl_rear_rod",
@@ -75,46 +114,39 @@ MOTION_GROUPS: dict[str, str] = {
     "surge_actuator_body": "surge_body",
     "surge_actuator_rod": "surge_rod",
 }
+for _corner_key in CORNER_KEYS.values():
+    MOTION_GROUPS[f"slick_tire_{_corner_key}"] = f"upper_corner_{_corner_key}"
+    MOTION_GROUPS[f"suspension_puck_{_corner_key}"] = f"upper_corner_{_corner_key}"
+    MOTION_GROUPS[f"vertical_actuator_body_{_corner_key}"] = f"rig_corner_{_corner_key}"
+    MOTION_GROUPS[f"vertical_actuator_rod_{_corner_key}"] = f"rod_{_corner_key}"
 
-#: Motion slider definitions: pure-axis travel = actuator limits (vertical 150 mm stroke -> +/-75 mm,
-#: auxiliary 100 mm working stroke -> +/-50 mm; yaw +/-10 deg = the published 20 deg total).
+#: Motion slider definitions.  Pose sliders: pure-axis travel = actuator limits (vertical 150 mm
+#: stroke -> +/-75 mm, auxiliary 100 mm working stroke -> +/-50 mm; yaw +/-10 deg = the published
+#: 20 deg total); the driver script narrows pitch/roll as the actuator spacing grows.  The two
+#: spacing sliders are setup values (flagged keep so pose presets do not reset them).
 MOTION_SLIDERS: list[dict] = [
     {"id": "heave", "label": "Heave (up / down)", "unit": "mm", "min": -75.0, "max": 75.0, "step": 1.0,
-     "default": 0.0, "precision": 1, "neg_label": "down 75", "pos_label": "up 75"},
+     "default": 0.0, "precision": 1, "neg_label": "down 75", "pos_label": "up 75", "group": "6-DOF pose"},
     {"id": "pitch", "label": "Pitch (lean back / nose down)", "unit": "°", "min": -8.4, "max": 8.4, "step": 0.05,
-     "default": 0.0, "precision": 2, "neg_label": "nose down", "pos_label": "lean back"},
-    {"id": "roll", "label": "Roll (right down / left down)", "unit": "°", "min": -11.4, "max": 11.4, "step": 0.05,
-     "default": 0.0, "precision": 2, "neg_label": "left down", "pos_label": "right down"},
+     "default": 0.0, "precision": 2, "neg_label": "nose down", "pos_label": "lean back", "group": "6-DOF pose"},
+    # roll static range covers the widest spacing (684 mm -> +/-12.55 deg); motion.js narrows it live
+    {"id": "roll", "label": "Roll (right down / left down)", "unit": "°", "min": -12.55, "max": 12.55, "step": 0.05,
+     "default": 0.0, "precision": 2, "neg_label": "left down", "pos_label": "right down", "group": "6-DOF pose"},
     {"id": "surge", "label": "Surge (fore / aft)", "unit": "mm", "min": -50.0, "max": 50.0, "step": 1.0,
-     "default": 0.0, "precision": 1, "neg_label": "forward 50", "pos_label": "rear 50"},
+     "default": 0.0, "precision": 1, "neg_label": "forward 50", "pos_label": "rear 50", "group": "6-DOF pose"},
     {"id": "sway", "label": "Sway (left / right)", "unit": "mm", "min": -50.0, "max": 50.0, "step": 1.0,
-     "default": 0.0, "precision": 1, "neg_label": "left 50", "pos_label": "right 50"},
+     "default": 0.0, "precision": 1, "neg_label": "left 50", "pos_label": "right 50", "group": "6-DOF pose"},
     {"id": "yaw", "label": "Yaw (traction loss)", "unit": "°", "min": -10.0, "max": 10.0, "step": 0.1,
-     "default": 0.0, "precision": 1, "neg_label": "left 10", "pos_label": "right 10"},
+     "default": 0.0, "precision": 1, "neg_label": "left 10", "pos_label": "right 10", "group": "6-DOF pose"},
+    {"id": "spanX", "label": "Actuator spacing, left-right", "unit": "mm", "min": _SPAN_X_LO, "max": _SPAN_X_HI,
+     "step": 1.0, "default": RS.actuator_spacing_x_mm, "precision": 0, "show_sign": False,
+     "neg_label": f"{_SPAN_X_LO:.0f}", "zero_label": f"{RS.actuator_spacing_x_mm:.0f} (default)",
+     "pos_label": f"{_SPAN_X_HI:.0f}", "keep": True, "group": "Vertical-actuator spacing (chassis fit)"},
+    {"id": "spanY", "label": "Actuator spacing, front-rear", "unit": "mm", "min": _SPAN_Y_LO, "max": _SPAN_Y_HI,
+     "step": 1.0, "default": RS.actuator_spacing_y_mm, "precision": 0, "show_sign": False,
+     "neg_label": f"{_SPAN_Y_LO:.0f} (default)", "zero_label": "",
+     "pos_label": f"{_SPAN_Y_HI:.0f}", "keep": True, "group": "Vertical-actuator spacing (chassis fit)"},
 ]
-
-NODE_ORDER = (
-    "bottom_frame",
-    "upper_frame",
-    "corner_brackets",
-    "sliding_plates",
-    "slick_tires",
-    "suspension_pucks",
-    "omni_pod",
-    "pivot_bridge",
-    "vertical_actuator_bodies",
-    "vertical_actuator_rods",
-    "tl_actuator_rear_body",
-    "tl_actuator_rear_rod",
-    "tl_actuator_front_body",
-    "tl_actuator_front_rod",
-    "surge_actuator_body",
-    "surge_actuator_rod",
-    "actuator_upper_mounts",
-    "actuator_lower_mounts",
-    "electronics",
-    "chassis_overlay",
-)
 
 PART_TO_NODE = {
     "extrusion-40120-1100": "bottom_frame",
@@ -124,8 +156,6 @@ PART_TO_NODE = {
     "extrusion-4080-1220": "upper_frame",
     "corner-bracket": "corner_brackets",
     "sliding-plate": "sliding_plates",
-    "slick-tire": "slick_tires",
-    "suspension-puck": "suspension_pucks",
     "omni-pod": "omni_pod",
     "pivot-bridge": "pivot_bridge",
     "amc-controller": "electronics",
@@ -135,23 +165,34 @@ PART_TO_NODE = {
 
 
 def _viewer_node(inst) -> str:
-    """Viewer node for one assembly instance (actuator pieces are split per piece)."""
+    """GLB node for one assembly instance (vertical stations split per corner and per piece)."""
     name = inst.name
+    key = inst.part_key
+    if key == "slick-tire":
+        return f"slick_tire_{CORNER_KEYS[name.removeprefix('slick-tire-')]}"
+    if key == "suspension-puck":
+        return f"suspension_puck_{CORNER_KEYS[name.removeprefix('suspension-puck-')]}"
     if name.startswith("vertical-actuator-"):
-        return "vertical_actuator_bodies" if name.endswith("-body") else "vertical_actuator_rods"
+        if name.endswith("-body"):
+            corner = name[len("vertical-actuator-"):-len("-body")]
+            return f"vertical_actuator_body_{CORNER_KEYS[corner]}"
+        corner = name[len("vertical-actuator-"):-len("-rod")]
+        return f"vertical_actuator_rod_{CORNER_KEYS[corner]}"
     if name.startswith("tl-actuator-rear-"):
         return "tl_actuator_rear_body" if name.endswith("-body") else "tl_actuator_rear_rod"
     if name.startswith("tl-actuator-front-"):
         return "tl_actuator_front_body" if name.endswith("-body") else "tl_actuator_front_rod"
     if name.startswith("surge-actuator-"):
         return "surge_actuator_body" if name.endswith("-body") else "surge_actuator_rod"
-    if inst.part_key in ("tl-clevis", "surge-clevis"):
+    if key in ("tl-clevis", "surge-clevis"):
         return "actuator_upper_mounts"
-    if inst.part_key in ("tl-saddle", "surge-riser"):
+    if key in ("tl-saddle", "surge-riser"):
         return "actuator_lower_mounts"
-    return PART_TO_NODE[inst.part_key]
+    return PART_TO_NODE[key]
 
-# finish -> node -> (material name, linear RGB, metallic, roughness)
+# finish -> layer category -> (material name, linear RGB, metallic, roughness).
+# All 7 actuators are the same RS unit, so every cylinder assembly shares one material and every
+# piston rod (with its conical foot) shares one material per finish.
 MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, float]]] = {
     "red-black": {
         "bottom_frame": ("frame_black_anodized", (0.040, 0.042, 0.047), 0.78, 0.42),
@@ -164,11 +205,11 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "pivot_bridge": ("bridge_black", (0.040, 0.042, 0.047), 0.75, 0.42),
         "vertical_actuator_bodies": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
         "vertical_actuator_rods": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
-        "tl_actuator_rear_body": ("actuator_black", (0.035, 0.036, 0.040), 0.62, 0.42),
+        "tl_actuator_rear_body": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
         "tl_actuator_rear_rod": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
-        "tl_actuator_front_body": ("actuator_black", (0.035, 0.036, 0.040), 0.62, 0.42),
+        "tl_actuator_front_body": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
         "tl_actuator_front_rod": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
-        "surge_actuator_body": ("actuator_black", (0.035, 0.036, 0.040), 0.62, 0.42),
+        "surge_actuator_body": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
         "surge_actuator_rod": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
         "actuator_upper_mounts": ("mounts_black", (0.045, 0.047, 0.052), 0.70, 0.42),
         "actuator_lower_mounts": ("mounts_black", (0.045, 0.047, 0.052), 0.70, 0.42),
@@ -263,7 +304,7 @@ def write_glb(path: Path, finish: str, linear_mm: float, angular: float) -> None
     root_children = []
     tri_total = 0
     for node_name in NODE_ORDER:
-        mat_name, rgb, metallic, roughness = materials[node_name]
+        mat_name, rgb, metallic, roughness = materials[NODE_TO_LAYER[node_name]]
         pos, nrm = _tessellate(node_shapes[node_name], linear_mm, angular)
         tri_total += len(pos) // 3
         pv = add_view(pos.tobytes(), 34962)
@@ -340,20 +381,20 @@ def _manifest() -> dict:
         "upper_frame": ("Aluminium extrusion platform", "Upper layer - D 40160 x 2, E 4080 x 2 (drilled); moves with surge/sway/yaw"),
         "corner_brackets": ("Aluminium extrusion platform", "Corner brackets - 8 modelled of 12 supplied"),
         "sliding_plates": ("RS COMPETITION hardware (approx.)", "Slick Tire sliding plates - 4 (fixed to the bottom layer)"),
-        "slick_tires": ("RS COMPETITION hardware (approx.)", "Slick Tire polymer rings - 4 (ride and slide with the upper layer)"),
-        "suspension_pucks": ("RS COMPETITION hardware (approx.)", "Hard/soft suspension pucks - 4 (on the D beams)"),
+        "slick_tires": ("RS COMPETITION hardware (approx.)", "Slick Tire polymer rings - 4 (ride and slide with the upper layer; follow actuator spacing)"),
+        "suspension_pucks": ("RS COMPETITION hardware (approx.)", "Hard/soft suspension pucks - 4 (on the D beams; follow actuator spacing)"),
         "omni_pod": ("RS COMPETITION hardware (approx.)", "Omni Pod centre pivot / lateral slide"),
         "pivot_bridge": ("RS COMPETITION hardware (approx.)", "Pivot bridge plate under the E rails"),
-        "vertical_actuator_bodies": ("Actuators & mounts (two pieces, approx.)", "Vertical actuators - 4 cylinder assemblies + motors (rise with the rig)"),
-        "vertical_actuator_rods": ("Actuators & mounts (two pieces, approx.)", "Vertical actuators - 4 piston rods + feet (stay on the pucks, extend)"),
-        "tl_actuator_rear_body": ("Actuators & mounts (two pieces, approx.)", "Rear TL actuator - cylinder assembly (pivots on its trunnion)"),
-        "tl_actuator_rear_rod": ("Actuators & mounts (two pieces, approx.)", "Rear TL actuator - piston rod + eyelet (follows the upper clevis)"),
-        "tl_actuator_front_body": ("Actuators & mounts (two pieces, approx.)", "Front TL actuator - cylinder assembly (pivots on its trunnion)"),
-        "tl_actuator_front_rod": ("Actuators & mounts (two pieces, approx.)", "Front TL actuator - piston rod + eyelet (follows the upper clevis)"),
-        "surge_actuator_body": ("Actuators & mounts (two pieces, approx.)", "Surge actuator - cylinder assembly (pivots on its trunnion)"),
-        "surge_actuator_rod": ("Actuators & mounts (two pieces, approx.)", "Surge actuator - piston rod + eyelet (follows the front D-beam clevis)"),
-        "actuator_upper_mounts": ("Actuators & mounts (two pieces, approx.)", "TL rod-end clevises (E rails) + surge rod-end clevis (front D beam); move with the upper layer"),
-        "actuator_lower_mounts": ("Actuators & mounts (two pieces, approx.)", "TL motor-end saddles (C rails) + surge motor-end riser (B crossmember); fixed to the bottom layer"),
+        "vertical_actuator_bodies": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Vertical actuators - 4 cylinder assemblies + motors (rise with the rig; follow actuator spacing)"),
+        "vertical_actuator_rods": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Vertical actuators - 4 piston rods + conical feet (stay in the pucks, tilt with the cylinder, extend)"),
+        "tl_actuator_rear_body": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Rear TL actuator - cylinder assembly (pivots on its trunnion)"),
+        "tl_actuator_rear_rod": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Rear TL actuator - piston rod + conical foot (follows the upper clevis)"),
+        "tl_actuator_front_body": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Front TL actuator - cylinder assembly (pivots on its trunnion)"),
+        "tl_actuator_front_rod": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Front TL actuator - piston rod + conical foot (follows the upper clevis)"),
+        "surge_actuator_body": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Surge actuator - cylinder assembly (pivots on its trunnion)"),
+        "surge_actuator_rod": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Surge actuator - piston rod + conical foot (follows the front D-beam clevis)"),
+        "actuator_upper_mounts": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "Clevis forks capturing the TL + surge conical feet (E rails / front D beam); move with the upper layer"),
+        "actuator_lower_mounts": ("Actuators & mounts (same RS unit x 7, two pieces, approx.)", "TL motor-end saddles (C rails) + surge motor-end riser (B crossmember); fixed to the bottom layer"),
         "electronics": ("Kit electronics (display layout)", "Thanos AMC controller, 7 x servo drivers, power unit"),
         "chassis_overlay": ("Chassis reference overlay", "TK Racing Pro base frame (580 x 1450, 40120) mounted 50 mm above the E rails; moves with the rig"),
     }
@@ -361,11 +402,11 @@ def _manifest() -> dict:
         {"id": "finish", "type": "select", "label": "Finish", "section": "Finish", "wide": True,
          "default": "red-black", "options": finishes}
     ]
-    for node in NODE_ORDER:
-        section, label = node_meta[node]
+    for layer_name in LAYER_ORDER:
+        section, label = node_meta[layer_name]
         controls.append(
-            {"id": f"show_{node}", "type": "checkbox", "label": label, "section": section,
-             "default": node not in ("electronics", "chassis_overlay")}
+            {"id": f"show_{layer_name}", "type": "checkbox", "label": label, "section": section,
+             "default": layer_name not in ("electronics", "chassis_overlay")}
         )
     layers = []
     explode = {
@@ -380,12 +421,13 @@ def _manifest() -> dict:
     }
     for finish in ("red-black", "all-black"):
         for node in NODE_ORDER:
+            layer_name = NODE_TO_LAYER[node]
             layer = {
                 "id": f"{node}_{finish}",
                 "glb": f"models/rs-ultimate-{finish}.glb",
                 "node": node,
-                "when": {"finish": finish, f"show_{node}": True},
-                "explode": explode[node],
+                "when": {"finish": finish, f"show_{layer_name}": True},
+                "explode": explode[layer_name],
             }
             if node in MOTION_GROUPS:
                 layer["motion"] = MOTION_GROUPS[node]
@@ -401,18 +443,18 @@ def _manifest() -> dict:
         motion: dict | None = None,
     ) -> dict:
         vals = {"finish": finish}
-        for node in NODE_ORDER:
-            vals[f"show_{node}"] = node in visible
+        for layer_name in LAYER_ORDER:
+            vals[f"show_{layer_name}"] = layer_name in visible
         out = {"id": pid, "label": label, "description": description, "view": view, "controls": vals}
         if motion:
             out["motion"] = motion
         return out
 
-    mechanical = set(NODE_ORDER) - {"electronics", "chassis_overlay"}
+    mechanical = set(LAYER_ORDER) - {"electronics", "chassis_overlay"}
     on_rig = mechanical | {"chassis_overlay"}
     presets = [
         preset("full-red-black", "RS ULTIMATE - Red on Black",
-               "Complete mechanical kit: extrusion platform, slick hardware, Omni Pod, 7 actuators and mounts.", "red-black", mechanical),
+               "Complete mechanical kit: extrusion platform, slick hardware, Omni Pod, 7 identical two-piece RS actuators and mounts.", "red-black", mechanical),
         preset("full-all-black", "RS ULTIMATE - All Black",
                "Same full mechanical kit in the All Black finish option.", "all-black", mechanical),
         preset("extrusion-platform", "Aluminium extrusion platform only",
@@ -422,16 +464,22 @@ def _manifest() -> dict:
                "Full mechanical kit with the TK Racing Pro base frame (40120, 580 x 1450 mm) as a blue reference overlay, mounted 50 mm above the E rails.",
                "red-black", on_rig),
         preset("pose-lean-back", "Pose: full lean back (8.4°)",
-               "Full lean back: rear actuators at -75 mm, front at +75 mm. Now drag Heave up - the lean returns to centre automatically as heave rises.",
+               "Full lean back at the default spacing: rear actuators at -75 mm, front at +75 mm. Drag Heave up and the lean returns to centre automatically.",
                "red-black", on_rig, motion={"pitch": 8.4, "roll": 0.0}),
         preset("pose-heave-up", "Pose: heave up (+75 mm)",
                "Full +75 mm heave with pitch and roll centred.", "red-black", on_rig, motion={"heave": 75.0}),
         preset("pose-yaw-right", "Pose: yaw right (10°)",
                "Full +10 deg yaw (20 deg total is the published figure); sway is left at 5.5 mm by the TL actuator stroke.",
                "red-black", on_rig, motion={"yaw": 10.0}),
+        preset("spacing-wide", "Spacing: 826 × 1100 mm (max)",
+               "Widest realisable vertical-actuator spacing (pucks just fit on the D beams). Pitch travel drops to ±7.8° and roll to ±10.4°.",
+               "red-black", on_rig, motion={"spanX": _SPAN_X_HI, "spanY": _SPAN_Y_HI}),
+        preset("spacing-narrow", "Spacing: 684 × 1020 mm (min)",
+               "Narrowest vertical-actuator spacing (pucks clear the E rails). Roll travel grows to ±12.55°.",
+               "red-black", on_rig, motion={"spanX": _SPAN_X_LO, "spanY": _SPAN_Y_LO}),
         preset("everything", "Everything incl. electronics",
                "Full kit plus the electronics display layout (controller, 7 drivers, power unit) behind the platform.",
-               "red-black", set(NODE_ORDER)),
+               "red-black", set(LAYER_ORDER)),
     ]
     return {
         "schema": "fortney.hardware-viewer/v1",
@@ -440,16 +488,16 @@ def _manifest() -> dict:
             "eyebrow": ["Open reference", "build123d", "CERN-OHL-S-2.0"],
             "kicker": "ERACING-LAB / RS ULTIMATE GEN 2",
             "heading_html": "eRacing-Lab <span>RS ULTIMATE Gen 2</span>",
-            "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Use the <strong>6-DOF motion</strong> sliders (centred on neutral) to move the rig one axis at a time inside the real actuator strokes: the upper layer and rig slide and yaw on the 3 horizontal actuators, the rig heaves, pitches and rolls on the 4 vertical actuators, and sliders pull each other back toward centre when the strokes run out. Toggle any layer, switch finishes, show the mounted TK Racing Pro chassis overlay, and try the Explode slider.",
+            "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. All 7 actuators are modelled as the same RS unit (cylinder assembly + piston rod with conical foot). Use the <strong>6-DOF pose</strong> sliders to move the rig inside the real actuator strokes, and the two <strong>vertical-actuator spacing</strong> sliders to place the four vertical actuators (with their pucks and slick rings) anywhere in the chassis-fit range &mdash; the stroke limits and pivot angles follow the spacing. Toggle any layer, switch finishes, show the mounted TK Racing Pro chassis overlay, and try the Explode slider.",
             "specs": [
                 {"label": "Platform", "value": "1100 &times; 1390 &times; 170 mm &middot; 11 extrusions"},
-                {"label": "Full kit", "value": "1100 &times; 1390 &times; 780 mm &middot; 53 solids (two-piece actuators)"},
-                {"label": "6-DOF travel", "value": "&plusmn;75 mm heave &middot; &plusmn;8.4&deg; pitch &middot; &plusmn;11.4&deg; roll &middot; &plusmn;50 mm surge/sway &middot; 10&deg; yaw"},
-                {"label": "Chassis fit", "value": "actuators 684-826 &times; 1020-1100 mm"},
+                {"label": "Full kit", "value": "1100 &times; 1390 &times; 780 mm &middot; 53 solids &middot; 7 identical two-piece RS actuators"},
+                {"label": "6-DOF travel", "value": "&plusmn;75 mm heave &middot; &plusmn;50 mm surge/sway &middot; 10&deg; yaw &middot; pitch/roll depend on spacing (&plusmn;8.4&deg;/&plusmn;11.4&deg; at 752 &times; 1020 mm)"},
+                {"label": "Actuator spacing", "value": "684-826 mm L-R &times; 1020-1100 mm F-R (adjustable with the spacing sliders)"},
             ],
-            "hints": ["Drag to orbit", "Scroll to zoom", "Drag the motion sliders to move the rig", "Toggle layers in the sidebar"],
+            "hints": ["Drag to orbit", "Scroll to zoom", "Drag the motion sliders to move the rig", "Adjust actuator spacing below them", "Toggle layers in the sidebar"],
             "mark_html": "FortneyMFG <span class=\"sep\">/</span> RS ULTIMATE Gen 2",
-            "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> every actuator is two solids &mdash; a cylinder assembly and a piston rod that slides in it. The 4 vertical cylinder assemblies rise with the rig, pitch and roll about the actuator-foot plane (&plusmn;376 &times; &plusmn;510 mm, 150 mm stroke -> &plusmn;75 mm); their piston rods + feet stay seated in the red suspension pucks, so the rods visibly extend. The 2 Traction-Loss (Y = &plusmn;255 mm) and 1 Surge actuators (centreline) have 100 mm working stroke -> &plusmn;50 mm: each cylinder assembly pivots about its motor-end trunnion while its piston rod + eyelet follows the upper-layer clevis; stroke is the exact eye-to-trunnion distance change. The upper layer, the black slick rings, pucks, Omni Pod, pivot bridge and upper clevises move with surge/sway/yaw. Slider ranges are the pure-axis travel; combined poses are limited to the actuator strokes (the <code>constrain</code> solver pulls conflicting sliders toward centre). The chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails; the actuators do not telescope inside the model files (the neutral CAD shows them at mid-stroke, 88-98 mm of rod exposed). Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
+            "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> all 7 actuators are the same two-piece RS unit &mdash; a cylinder assembly (body, motor mount, 80 mm servo) and a piston rod with a conical foot. The 4 vertical cylinder assemblies rise with the rig and pitch/roll about the actuator-foot plane (150 mm stroke &rarr; &plusmn;75 mm); their piston rods + feet stay seated in the red suspension pucks, telescope out of the bodies, and tilt with their cylinder (the foot is a ball joint in the puck). The 2 Traction-Loss (Y = &plusmn;255 mm) and 1 Surge actuators (centreline) have 100 mm working stroke &rarr; &plusmn;50 mm: the same actuator fitted horizontally, its conical foot captured in the upper-layer clevis fork; each cylinder assembly pivots about its motor-end trunnion while its piston rod follows the clevis and stays collinear with the body. The upper layer, black slick rings, pucks, Omni Pod, pivot bridge and upper clevises move with surge/sway/yaw. <strong>Actuator spacing:</strong> the two spacing sliders move the 4 vertical actuators, pucks and slick rings over the D beams from 684 to 826 mm (left-right) and 1020 to 1100 mm (front-rear) &mdash; the range this geometry supports inside eRacing-Lab's 660-830 &times; 1020-1100 mm chassis requirement. The vertical stroke constraints use the current half-spacings (heave &plusmn; pitch&middot;spanY/2 &plusmn; roll&middot;spanX/2 &le; 75 mm), so pure pitch travel shrinks from &plusmn;8.4&deg; at 1020 mm to &plusmn;7.8&deg; at 1100 mm and pure roll from &plusmn;12.55&deg; at 684 mm to &plusmn;10.4&deg; at 826 mm; the slider ranges update live and conflicting sliders are pulled back toward centre. The chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails. Neutral CAD shows the actuators at mid-stroke (88 mm of rod exposed). Chassis presets and spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
             "count_noun": "bodies visible",
             "stage_badge": "eRacing-Lab RS ULTIMATE Gen 2 / build123d / open reference",
         },
@@ -457,9 +505,9 @@ def _manifest() -> dict:
         "layers": layers,
         "presets": presets,
         "motion": {
-            "section": "6-DOF motion (RS ULTIMATE)",
-            "help": "Sliders are centred on neutral. Move the rig one axis at a time; when an actuator reaches its stroke, the other sliders are pulled back toward centre automatically. Double-click a slider to re-centre it.",
-            "center_label": "Center all (neutral pose)",
+            "section": "6-DOF motion & actuator spacing",
+            "help": "Pose sliders are centred on neutral; move the rig one axis at a time and the others are pulled back toward centre when an actuator reaches its stroke. The two spacing sliders move the four vertical actuators, pucks and slick rings over the D beams (684-826 mm left-right × 1020-1100 mm front-rear); pitch/roll travel and the pivot geometry follow the spacing. Double-click a slider to reset just that slider.",
+            "center_label": "Reset pose + default spacing",
             "script": "tools/motion.js",
             "sliders": MOTION_SLIDERS,
         },

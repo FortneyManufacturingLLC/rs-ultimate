@@ -8,7 +8,11 @@ returns a ``build123d`` Part in a local frame documented in its docstring;
 :mod:`rs_ultimate.model` places the parts in the assembly.
 
 The RS-series actuators are clean-room blockouts matched to eRacing-Lab's
-published 80 x 80 x 580 mm envelope and the RS ULTIMATE Gen 2 renders.  No
+published 80 x 80 x 580 mm envelope and the RS ULTIMATE Gen 2 renders.  All
+seven actuators in the kit are the same unit (cylinder assembly + piston rod
+with conical foot); only the rod-end mounting differs (vertical actuators seat
+the foot in the suspension pucks, horizontal actuators capture it in wide
+forks).  No
 openly licensed full-actuator STEP for SFX-100/150 hardware was available to
 vendor (GrabCAD's SFX model is SolidWorks-only and login-gated; SimFeedback
 publishes STL prints only) - see docs/RS_ULTIMATE_RESEARCH.md.
@@ -217,18 +221,20 @@ def build_pivot_bridge(p: RSParams = RS) -> Part:
 
 
 def build_surge_clevis(p: RSParams = RS) -> Part:
-    """Black clevis that takes the surge actuator rod end on the rear D beam.
+    """Black clevis that captures the surge actuator's conical foot on the front D beam.
 
-    Local frame: origin at the centre of the D-beam top face where the clevis
-    sits; the pin axis (along X) is at local (y = 0, z = 42) = world Z 172.
+    The RS actuators are identical, so the horizontal ones keep their conical
+    foot; the clevis is a wide fork (60 mm clear gap) that lets the Ø53 foot
+    pivot between the cheeks.  Local frame: origin at the centre of the D-beam
+    top face where the clevis sits; the pin axis (along X) is at local
+    (y = 0, z = 42) = world Z 172, the neutral foot-tip position.
     """
     part = Pos(0, 0, 4.0) * Box(90.0, 70.0, 8.0)
     for sx in (-1.0, 1.0):
-        ear = Pos(sx * 16.0, 0.0, 38.5) * Box(8.0, 48.0, 63.0)  # z 7..70
+        ear = Pos(sx * 32.0, 0.0, 38.5) * Box(8.0, 48.0, 63.0)  # z 7..70
         ear = fillet(ear.edges().filter_by(Axis.X).group_by(Axis.Z)[-1], radius=10.0)
-        ear -= _hole_x(sx * 16.0, 0.0, p.surge_clevis_pin_z_mm, 15.0, 20.0)
+        ear -= _hole_x(sx * 32.0, 0.0, p.surge_clevis_pin_z_mm, 32.0, 20.0)
         part += ear
-    part += _hole_x(0.0, 0.0, p.surge_clevis_pin_z_mm, 16.0, 58.0)
     return part
 
 
@@ -237,39 +243,34 @@ def build_surge_clevis(p: RSParams = RS) -> Part:
 # ---------------------------------------------------------------------------
 
 
-def build_rs_actuator_rod(end: str = "knob", p: RSParams = RS) -> Part:
-    """RS-series actuator piston rod with its rod end (the moving piece), axis +Z.
+def build_rs_actuator_rod(p: RSParams = RS) -> Part:
+    """RS-series actuator piston rod with its conical foot (the moving piece), axis +Z.
 
-    ``end="knob"`` is the vertical actuator (conical foot, z = 0..30); ``end="eye"``
-    is the horizontal actuator (rod-end eyelet, centre at z = 0, ring Ø40 x 22 mm).
-    Local frame: rod-end centre at z = 0.  The Ø16 rod runs up to
-    ``actuator_rod_top_z_mm`` (215 mm) so its upper part stays hidden inside the
+    All seven actuators in the RS ULTIMATE kit are the same RS-series unit: the
+    same cylinder/motor assembly and the same piston rod with the black conical
+    rubber foot.  The vertical actuators stand on that foot in the red suspension
+    pucks; the horizontal actuators have the same foot captured in their clevises
+    (see the vendored RS SOLO / RS COMPETITION renders).
+
+    Local frame: foot tip at z = 0; foot z = 0..30 mm, Ø16 rod z = 8..215 mm.
+    The upper rod (to ``actuator_rod_top_z_mm`` = 215 mm) stays hidden inside the
     cylinder assembly through the whole ±75 mm stroke (it telescopes in the viewer).
     """
-    if end == "eye":
-        part = Pos(0, 0, 0) * Rot(90, 0, 0) * Cylinder(20.0, 22.0)
-        part -= Pos(0, 0, 0) * Rot(90, 0, 0) * Cylinder(9.0, 30.0)
-        part += Pos(0, 0, 21.0) * Cylinder(12.0, 26.0)  # hub z 8..34 joining ring and rod
-        rod_bottom = 20.0
-    elif end == "knob":
-        foot_profile = [
-            (0.0, 0.0),
-            (14.0, 0.0),
-            (21.0, 5.0),
-            (26.5, 16.0),
-            (26.5, 24.0),
-            (18.0, 24.0),
-            (18.0, 30.0),
-            (0.0, 30.0),
-        ]
-        face = Plane.XZ * Polygon(*[(r, z) for r, z in foot_profile], align=None)
-        part = revolve(face, Axis.Z)
-        rod_bottom = 8.0
-    else:
-        raise ValueError(f"unknown actuator end {end!r}; choose 'knob' or 'eye'")
-    top = p.actuator_rod_top_z_mm
-    part += Pos(0, 0, (rod_bottom + top) / 2.0) * Cylinder(
-        p.actuator_rod_d_mm / 2.0, top - rod_bottom
+    foot_profile = [
+        (0.0, 0.0),
+        (14.0, 0.0),
+        (21.0, 5.0),
+        (26.5, 16.0),
+        (26.5, 24.0),
+        (18.0, 24.0),
+        (18.0, 30.0),
+        (0.0, 30.0),
+    ]
+    face = Plane.XZ * Polygon(*[(r, z) for r, z in foot_profile], align=None)
+    part = revolve(face, Axis.Z)
+    rod_top = p.actuator_rod_top_z_mm
+    part += Pos(0, 0, (8.0 + rod_top) / 2.0) * Cylinder(
+        p.actuator_rod_d_mm / 2.0, rod_top - 8.0
     )
     return part
 
@@ -326,25 +327,27 @@ def build_rs_actuator_body(p: RSParams = RS) -> Part:
     return part
 
 
-def build_rs_actuator(end: str = "knob", p: RSParams = RS) -> Part:
+def build_rs_actuator(p: RSParams = RS) -> Part:
     """Combined (legacy single-piece) RS-series actuator: rod unioned with its body."""
-    return build_rs_actuator_body(p) + build_rs_actuator_rod(end, p)
+    return build_rs_actuator_body(p) + build_rs_actuator_rod(p)
 
 
 def build_tl_clevis(p: RSParams = RS) -> Part:
-    """Black rod-end clevis bracket for a traction-loss actuator.
+    """Black clevis bracket that captures a traction-loss actuator's conical foot.
 
-    Local frame: origin on the E-rail inner face at actuator axis height;
-    +X points into the gap, +Y along the rail, +Z up.  Pin centre at
-    local (42, 0, 0).
+    The RS actuators are identical, so the TL actuators keep their conical foot;
+    the clevis is a wide fork (60 mm clear gap) that lets the Ø53 foot pivot
+    between the cheeks.  Local frame: origin on the E-rail inner face at actuator
+    axis height; +X points into the gap, +Y along the rail, +Z up.  Pin centre
+    (neutral foot tip) at local (42, 0, 0).
     """
     part = Pos(5.0, 0, 0) * Box(10.0, 86.0, 76.0)
     for sy in (-1.0, 1.0):
-        ear = Pos(32.0, sy * 26.0, 0) * Box(46.0, 10.0, 46.0)
+        # ears run from local x 2 to 72 so they flank the whole conical foot
+        ear = Pos(37.0, sy * 35.0, 0) * Box(70.0, 10.0, 46.0)
         ear = fillet(ear.edges().filter_by(Axis.Y).group_by(Axis.X)[-1], radius=10.0)
-        ear -= _hole_y(42.0, sy * 26.0, 0.0, 15.0, 14.0)
+        ear -= _hole_y(42.0, sy * 35.0, 0.0, 32.0, 14.0)
         part += ear
-    part += _hole_y(42.0, 0.0, 0.0, 16.0, 76.0)
     return part
 
 

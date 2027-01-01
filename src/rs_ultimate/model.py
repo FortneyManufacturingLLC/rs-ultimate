@@ -282,51 +282,52 @@ def build_instances(
     )
 
     # --- vertical actuators: two pieces each (cylinder + piston rod) -----
-    # The cylinder assemblies rise with the rig; the rods + conical feet stay on
-    # the suspension pucks when the viewer moves the rig (they telescope).
-    vertical_body = build_rs_actuator_body(p)
-    vertical_rod = build_rs_actuator_rod("knob", p)
+    # All seven actuators in the kit are the same RS unit: one cylinder assembly
+    # and one piston rod with a conical foot.  The cylinder assemblies rise with
+    # the rig; the rods + feet stay on the suspension pucks when the viewer moves
+    # the rig (they telescope and tilt with the cylinder).
+    actuator_body = build_rs_actuator_body(p)
+    actuator_rod = build_rs_actuator_rod(p)
     for corner, (px, py) in corners:
         origin = Location((px, py, p.z_puck_top_mm))
         instances.append(
-            AssemblyInstance(f"vertical-actuator-{corner}-body", "rs-actuator-body", "actuators", vertical_body.moved(origin))
+            AssemblyInstance(f"vertical-actuator-{corner}-body", "rs-actuator-body", "actuators", actuator_body.moved(origin))
         )
         instances.append(
             AssemblyInstance(
-                f"vertical-actuator-{corner}-rod", "rs-actuator-rod-vertical", "actuators", vertical_rod.moved(origin)
+                f"vertical-actuator-{corner}-rod", "rs-actuator-rod", "actuators", actuator_rod.moved(origin)
             )
         )
 
     # --- traction-loss actuators (along X at Y = +/-255, Z = 82) ----------
-    horizontal_body = build_rs_actuator_body(p)
-    horizontal_rod = build_rs_actuator_rod("eye", p)
+    # Same RS actuator; the conical rod foot is captured in the clevis fork.
     rail_face = p.profiles.e_rail_gap_mm / 2.0  # 210
     pin_x_local = 42.0
     tl_eye_x = rail_face - pin_x_local  # 168
-    # rear TL: axis +X, rod eye at the left rail; frame ex=(0,0,-1) flips local Z into +X
+    # rear TL: axis +X, rod end at the left rail; frame ex=(0,0,-1) flips local Z into +X
     rear_eye = (-tl_eye_x, p.tl_axis_y_mm, p.tl_axis_z_mm)
     rear_frame = ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0), (1.0, 0.0, 0.0))
     instances.append(
-        AssemblyInstance("tl-actuator-rear-body", "rs-actuator-body", "actuators", _placed(horizontal_body, rear_eye, *rear_frame))
+        AssemblyInstance("tl-actuator-rear-body", "rs-actuator-body", "actuators", _placed(actuator_body, rear_eye, *rear_frame))
     )
     instances.append(
         AssemblyInstance(
-            "tl-actuator-rear-rod", "rs-actuator-rod-horizontal", "actuators", _placed(horizontal_rod, rear_eye, *rear_frame)
+            "tl-actuator-rear-rod", "rs-actuator-rod", "actuators", _placed(actuator_rod, rear_eye, *rear_frame)
         )
     )
-    # front TL: axis -X, rod eye at the right rail
+    # front TL: axis -X, rod end at the right rail
     front_eye = (tl_eye_x, -p.tl_axis_y_mm, p.tl_axis_z_mm)
     front_frame = ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0))
     instances.append(
-        AssemblyInstance("tl-actuator-front-body", "rs-actuator-body", "actuators", _placed(horizontal_body, front_eye, *front_frame))
+        AssemblyInstance("tl-actuator-front-body", "rs-actuator-body", "actuators", _placed(actuator_body, front_eye, *front_frame))
     )
     instances.append(
         AssemblyInstance(
-            "tl-actuator-front-rod", "rs-actuator-rod-horizontal", "actuators", _placed(horizontal_rod, front_eye, *front_frame)
+            "tl-actuator-front-rod", "rs-actuator-rod", "actuators", _placed(actuator_rod, front_eye, *front_frame)
         )
     )
 
-    # rod-end clevis brackets on the E-rail inner faces
+    # fork clevises capturing the conical rod feet on the E-rail inner faces
     clevis = build_tl_clevis(p)
     instances.append(
         AssemblyInstance(
@@ -370,14 +371,14 @@ def build_instances(
     surge_eye = (0.0, p.surge_rod_end_y_mm, p.surge_axis_z_mm)
     surge_frame = ((0.0, 0.0, 1.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
     instances.append(
-        AssemblyInstance("surge-actuator-body", "rs-actuator-body", "actuators", _placed(horizontal_body, surge_eye, *surge_frame))
+        AssemblyInstance("surge-actuator-body", "rs-actuator-body", "actuators", _placed(actuator_body, surge_eye, *surge_frame))
     )
     instances.append(
         AssemblyInstance(
-            "surge-actuator-rod", "rs-actuator-rod-horizontal", "actuators", _placed(horizontal_rod, surge_eye, *surge_frame)
+            "surge-actuator-rod", "rs-actuator-rod", "actuators", _placed(actuator_rod, surge_eye, *surge_frame)
         )
     )
-    # rod-end clevis on top of the front D beam (pin at Z 172 = surge axis)
+    # fork clevis capturing the conical rod foot on top of the front D beam (at Z 172 = surge axis)
     instances.append(
         AssemblyInstance(
             "surge-clevis",
@@ -387,7 +388,7 @@ def build_instances(
         )
     )
     # riser origin chosen so the riser pivot (local y = -8) sits at the surge
-    # actuator's trunnion (motor-mount block centre), 450 mm behind the rod eye.
+    # actuator's trunnion (motor-mount block centre), 450 mm behind the rod end.
     riser_origin = (
         0.0,
         p.surge_rod_end_y_mm + mount_z + 8.0,
@@ -459,8 +460,7 @@ def build_unique_parts(p: RSParams = RS) -> dict[str, Part]:
             "omni-pod": build_omni_pod(p),
             "pivot-bridge": build_pivot_bridge(p),
             "rs-actuator-body": build_rs_actuator_body(p),
-            "rs-actuator-rod-vertical": build_rs_actuator_rod("knob", p),
-            "rs-actuator-rod-horizontal": build_rs_actuator_rod("eye", p),
+            "rs-actuator-rod": build_rs_actuator_rod(p),
             "tl-clevis": build_tl_clevis(p),
             "tl-saddle": build_tl_saddle(p),
             "surge-clevis": build_surge_clevis(p),
@@ -480,10 +480,9 @@ _MATERIALS: dict[str, str] = {
     "suspension-puck": "Aluminium damper body, red anodised / elastomer (approx.)",
     "omni-pod": "Billet aluminium + carbon rods (approx.)",
     "pivot-bridge": "Aluminium plate, black anodised (approx.)",
-    "rs-actuator-body": "RS series actuator cylinder assembly: 80 x 80 mm body, motor mount, 80 mm flange 750 W servo",
-    "rs-actuator-rod-vertical": "RS series actuator piston rod + conical foot, 150 mm stroke",
-    "rs-actuator-rod-horizontal": "RS series actuator piston rod + rod-end eyelet, 100 mm working stroke",
-    "tl-clevis": "Steel/derlin rod-end clevis (approx.)",
+    "rs-actuator-body": "RS series actuator cylinder assembly: 80 x 80 mm body, motor mount, 80 mm flange 750 W servo (same unit for all 7 actuators)",
+    "rs-actuator-rod": "RS series actuator piston rod + conical rubber foot (same unit for all 7 actuators; 150 mm stroke, 100 mm used horizontally)",
+    "tl-clevis": "Steel/derlin clevis fork capturing the conical foot (approx.)",
     "tl-saddle": "Aluminium saddle bracket, black anodised (approx.)",
     "surge-clevis": "Aluminium clevis bracket on the front D beam (approx.)",
     "surge-riser": "Aluminium riser bracket on the B crossmember (approx.)",

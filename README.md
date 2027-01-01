@@ -32,19 +32,22 @@ together, and how does it adapt to different cockpits?"
   countersunk upper-layer fixing holes, footprint **1100 x 1390 mm**, frame
   height **130 mm** to the D-beam top / **170 mm** to the E-rail top.
 - **Complete mechanical kit**: platform + 4 sliding plates, 4 slick-tyre rings,
-  4 suspension pucks, Omni Pod pivot, pivot bridge, **7 RS actuators**
-  (4 vertical at 80 x 80 x 580 mm + 2 Traction-Loss + 1 Surge) and their
-  mounts: **53 solids, 1100 x 1390 x 780 mm**.  Every actuator is modelled as
-  two solids &mdash; a cylinder assembly (body, motor mount, 80 mm servo) and a
-  piston rod (conical foot for the verticals, rod-end eyelet for the
-  horizontals) &mdash; so the viewer can slide the rod in and out of the body.
+  4 suspension pucks, Omni Pod pivot, pivot bridge, **7 identical RS actuators**
+  (80 x 80 x 580 mm each: 4 vertical + 2 Traction-Loss + 1 Surge) and their
+  mounts: **53 solids, 1100 x 1390 x 780 mm**.  All 7 actuators are the same RS
+  unit (as on eRacing-Lab's own renders) and are modelled as two solids &mdash; a
+  cylinder assembly (body, motor mount, 80 mm servo) and a piston rod with a
+  conical rubber foot.  The vertical actuators stand the foot in the red
+  suspension puck sockets; the horizontal ones have the same foot captured in
+  wide clevis forks.
 - **Electronics blockouts**: Thanos AMC controller, 7 servo drivers and power
   unit (display layout behind the platform; 62 solids in total).
-- **Chassis adaptation**: adjustable vertical-actuator spacing, cockpit
-  presets, fit reports and a chassis reference overlay (section below).
+- **Chassis adaptation**: adjustable vertical-actuator spacing (CAD
+  `with_spacing` / `actuator_spacing_*`, and live spacing sliders in the
+  viewer), cockpit presets, fit reports and a chassis reference overlay.
 - **Interactive 3D viewer**: [`docs/index.html`](docs/index.html) (GitHub Pages
-  artifact) with 20 toggleable layers, two finishes, six presets, 6-DOF motion
-  sliders and explode.
+  artifact) with 20 toggleable layers, two finishes, ten presets, 6-DOF pose +
+  actuator-spacing sliders and explode.
 
 ## Quick start
 
@@ -64,7 +67,7 @@ from rs_ultimate import (
 platform = build_platform_assembly()          # 19 solids: 11 extrusions + 8 brackets
 kit = build_assembly()                        # 53 solids, 1100 x 1390 x 780 mm
 kit_e = build_assembly(include_electronics=True)   # 62 solids (+ controller, 7 drivers, PSU)
-parts = build_unique_parts()                  # 21 unique part designs, local frames
+parts = build_unique_parts()                  # 20 unique part designs, local frames
 rows = bom()                                  # full BOM
 
 # Adapt to a cockpit: move the vertical actuators (and the pucks/rings under them)
@@ -205,68 +208,92 @@ Committed results live in `exports/chassis/` (`<preset>-fit.json`,
 `<preset>-overlay.step`, `tk-racing-pro-on-platform.step`,
 `chassis-fits.json`).  All four presets pass at their default spacing.
 
-## 6-DOF motion sliders in the viewer
+## 6-DOF motion + actuator-spacing sliders in the viewer
 
-The interactive viewer has a **6-DOF motion** panel: six normally-centred sliders
-that move the rig through the real actuator strokes so you can check clearance
-around it as you build.
+The interactive viewer has a **6-DOF motion & actuator spacing** panel: six
+normally-centred pose sliders that move the rig through the real actuator
+strokes, plus two setup sliders that place the four vertical actuators (with
+their pucks and slick rings) anywhere in the chassis-fit range so you can check
+clearance for your own cockpit.
 
 | Slider | Range (pure axis) | Driven by |
 |---|---|---|
 | Heave (up/down) | ±75 mm | 4 vertical actuators, 150 mm stroke |
-| Pitch (lean back / nose down) | ±8.4° | front vs rear vertical actuator pair (±510 mm) |
-| Roll (right down / left down) | ±11.4° | left vs right vertical actuator pair (±376 mm) |
+| Pitch (lean back / nose down) | ±8.4° at 1020 mm, shrinking to ±7.8° at 1100 mm | front vs rear vertical actuator pair (±spanY/2) |
+| Roll (right down / left down) | ±11.4° at 752 mm; ±12.55° at 684 mm, ±10.4° at 826 mm | left vs right vertical actuator pair (±spanX/2) |
 | Surge (fore/aft) | ±50 mm | Surge actuator, 100 mm working stroke |
 | Sway (left/right) | ±50 mm | 2 Traction-Loss actuators at Y = ±255 mm |
 | Yaw (traction loss) | ±10° (20° total) | 2 Traction-Loss actuators in opposite directions |
+| Actuator spacing, left-right | 684–826 mm (default 752) | moves the 4 vertical actuators + pucks + slick rings on the D beams |
+| Actuator spacing, front-rear | 1020–1100 mm (default 1020) | same, along the D beams |
 
 - **Coupled limits:** every pose is checked against all 7 actuator strokes.
   The four vertical actuators are limited by
-  `|heave ∓ pitchW ∓ rollW| ≤ 75 mm` at the pucks (`pitchW = 510·pitch`,
-  `rollW = 376·roll`, radians).  The 2 TL and 1 Surge actuators use the exact
-  geometric extension: the rod eye follows the upper layer while the cylinder
-  pivots about its fixed trunnion 450 mm behind the neutral eye, and
-  `||eye′ − trunnion| − 450| ≤ 50 mm`.  Drag one slider and the others stay put
-  until a stroke is reached; continuing the drag then pulls the conflicting
-  sliders back toward centre.  Example: full lean back (8.4°), then drag Heave
-  up — pitch returns linearly to 0° by +75 mm heave.
-- **What moves (two-piece actuators):**
+  `|heave ∓ pitchW ∓ rollW| ≤ 75 mm` at the pucks (`pitchW = (spanY/2)·pitch`,
+  `rollW = (spanX/2)·roll`, radians).  The 2 TL and 1 Surge actuators use the
+  exact geometric extension: the rod end follows the upper layer while the
+  cylinder pivots about its fixed trunnion 450 mm behind the neutral rod end,
+  and `||rod end′ − trunnion| − 450| ≤ 50 mm`.  Drag one slider and the others
+  stay put until a stroke is reached; continuing the drag then pulls the
+  conflicting sliders back toward centre.  Example: full lean back (8.4°), then
+  drag Heave up — pitch returns linearly to 0° by +75 mm heave.
+- **Spacing-aware kinematics:** the spacing sliders move the four vertical
+  actuators, suspension pucks and slick rings over the D beams.  The solver,
+  the pivot plane transforms and the per-corner rod anchors all use the current
+  spacing: pure pitch/roll travel shrinks or grows with it (the slider ranges
+  update live from `tools/motion.js`'s `limits(values)` hook), and changing the
+  spacing pulls an already-leaning pose back inside the new 150 mm stroke
+  limits.  The allowed range (684–826 × 1020–1100 mm) is the reference
+  geometry's realisable range inside eRacing-Lab's 660–830 × 1020–1100 mm
+  chassis requirement (pucks stay on the D beams and clear of the E rails).
+  Pose presets keep the current spacing; *Reset pose + default spacing*
+  returns both to neutral.
+- **What moves (all 7 actuators are the same two-piece RS unit):**
   - **Vertical actuators:** the 4 cylinder assemblies rise, pitch and roll with
-    the rig (`rig` group); their 4 piston rods + conical feet stay seated in
-    the red suspension pucks (`upper` group), so the rods visibly extend out
-    of (or retract into) the bodies.
+    the rig (`rig_corner_*` groups, including the spacing offset); their 4
+    piston rods + conical feet stay anchored on the red suspension pucks but
+    take the rig rotation (`rod_*` groups), so the rods telescope **and stay
+    collinear with the tilted cylinder** (no kink at the front cap).
   - **TL and Surge actuators:** each cylinder assembly pivots about its fixed
-    motor-end trunnion while its piston rod + eyelet follows the upper-layer
-    clevis, so the rod both swings and telescopes.
-  - **Upper layer** (`upper`): D/E rails, **black slick rings**, pucks, Omni
-    Pod, pivot bridge, upper clevises and vertical actuator rods follow
-    surge/sway/yaw.
-  - **Rig** (`rig`): the vertical actuator bodies and the `chassis_overlay`
-    base frame additionally follow heave/pitch/roll about the actuator-foot
-    plane (Z = 200 mm).
+    motor-end trunnion while its piston rod + conical foot follows the
+    upper-layer clevis and stays collinear with the body, so the rod both
+    swings and telescopes.
+  - **Upper layer** (`upper` / `upper_corner_*`): D/E rails, **black slick
+    rings**, pucks, Omni Pod, pivot bridge, upper clevises and vertical
+    actuator rods follow surge/sway/yaw; the per-corner nodes add the spacing
+    offset.
+  - **Rig** (`rig` / `rig_corner_*`): the vertical actuator bodies and the
+    `chassis_overlay` base frame additionally follow heave/pitch/roll about the
+    actuator-foot plane (Z = 200 mm).
   - **Static:** bottom layer, corner brackets, sliding plates, lower mounts
     (TL saddles, surge riser), electronics.
 - **Simplifications:** the Omni Pod and clevises move rigidly with the upper
-  layer; the link between the vertical rods and the pucks has no compliance and
-  the actuators are linear (no motor spin).  Fine for envelope/clearance checks.
-- **Chassis overlay:** now placed at the mounted height (underside 50 mm above
-  the E-rail tops, matching `rs_ultimate.attach`).  At that height the TK
-  Racing Pro base frame meets the E rails before full pitch/roll — the viewer
-  shows exactly that if you push the sliders.
-- **Presets:** *Pose: full lean back (8.4°)*, *Pose: heave up (+75 mm)* and
-  *Pose: yaw right (10°)* jump to poses; *Center all* (or double-clicking a
-  slider) re-centres.  Non-default slider values are stored in the URL
-  (`m_heave=…`, `m_pitch=…`) and restored on reload.
+  layer; the vertical foot ball-joint is modelled as a pure rotation about the
+  puck point (the rigid-rig rotation shifts the body foot a few millimetres
+  sideways at full tilt, absorbed by the suspension in reality); the actuators
+  are linear (no motor spin).  Fine for envelope/clearance checks.
+- **Chassis overlay:** placed at the mounted height (underside 50 mm above the
+  E-rail tops, matching `rs_ultimate.attach`).  At that height the TK Racing
+  Pro base frame meets the E rails before full pitch/roll — the viewer shows
+  exactly that if you push the sliders.
+- **Presets:** *Pose: full lean back (8.4°)*, *Pose: heave up (+75 mm)*,
+  *Pose: yaw right (10°)*, *Spacing: 826 × 1100 mm (max)* and
+  *Spacing: 684 × 1020 mm (min)* jump to poses/spacings; *Reset pose + default
+  spacing* (or double-clicking a slider) re-centres.  Non-default slider values
+  are stored in the URL (`m_heave=…`, `m_pitch=…`, `m_spanX=…`, `m_spanY=…`)
+  and restored on reload.
 
 Implementation: the sliders are a generic `motion` feature of
 [`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer)
-(range inputs + per-layer motion groups + an embedded driver script).  The
-RS-specific kinematics live in [`tools/motion.js`](tools/motion.js): constants
-(matching `RSParams`), the cyclic-projection `constrain` solver, the rigid
-`matrix(group, values)` transforms and the stroke `status` read-out.
-`tests/test_motion_js.py` checks the constants against `RSParams` and runs the
-solver in Node (including the full lean-back → heave example and 600 random
-drags).
+(range inputs + per-layer motion groups + an embedded driver script, with
+optional `limits(values)` dynamic slider ranges, `keep`-on-preset and grouped
+setup sliders).  The RS-specific kinematics live in
+[`tools/motion.js`](tools/motion.js): constants (matching `RSParams`), the
+cyclic-projection `constrain` solver, the rigid `matrix(group, values)`
+transforms (including the spacing offsets and per-corner rod anchors) and the
+stroke/spacing `status` read-out.  `tests/test_motion_js.py` checks the
+constants against `RSParams` and runs the solver in Node (including the lean-back
+→ heave example, spacing extremes and 1000 random drags with spacing changes).
 
 ## Mounting under the TK Racing Pro rig
 
@@ -316,11 +343,10 @@ then run `check_chassis()` and (optionally) `uv run python -m rs_ultimate.export
 | `suspension-puck` | 4 | approx. Ø104 x 70 mm damper body, rod socket, 4 bolts |
 | `omni-pod` | 1 | approx. end blocks, 2 carbon rods, carriage, pivot post |
 | `pivot-bridge` | 1 | approx. 460 x 120 x 8 mm plate, Ø40 pivot bore |
-| `rs-actuator-body` | 7 | clean-room cylinder assembly: front cap, grooved 80 x 80 body, mount block, 80 mm flange motor, rear cap (local Z 118..580 mm; 4 vertical + 2 TL + 1 Surge) |
-| `rs-actuator-rod-vertical` | 4 | piston rod + conical foot, local Z 0..215 mm (rod hides in the body through the ±75 mm stroke) |
-| `rs-actuator-rod-horizontal` | 3 | piston rod + rod-end eyelet, local eye centre at 0, rod to 215 mm (2 TL + 1 Surge) |
-| `tl-clevis`, `tl-saddle` | 2, 2 | TL rod-end clevises on the E rails; motor-end cradles on the C rails |
-| `surge-clevis`, `surge-riser` | 1, 1 | rod-end clevis on the front D beam; motor-end riser on B |
+| `rs-actuator-body` | 7 | the same clean-room RS cylinder assembly on all 7 actuators: front cap, grooved 80 x 80 body, mount block, 80 mm flange motor, rear cap (local Z 118..580 mm) |
+| `rs-actuator-rod` | 7 | the same RS piston rod + conical rubber foot on all 7 actuators, local foot tip at 0, foot Ø53 x 30 mm, Ø16 rod to 215 mm (hides in the body through the stroke) |
+| `tl-clevis`, `tl-saddle` | 2, 2 | TL clevis forks (60 mm gap for the Ø53 foot) on the E rails; motor-end cradles on the C rails |
+| `surge-clevis`, `surge-riser` | 1, 1 | foot-capture clevis fork on the front D beam; motor-end riser on B |
 | `amc-controller`, `servo-driver`, `power-unit` | 1, 7, 1 | electronics blockouts (display layout) |
 
 Published actuator data used: 80 x 80 x 580 mm, 7.3 kg, 150 mm stroke, 250 mm/s,
@@ -354,13 +380,24 @@ lengths, 1100 x 1390 mm footprint, 130 mm height (D top) / 170 mm (E top),
   suspension pucks at the platform corners; in a real installation their
   cylinder bodies are clamped to the cockpit frame (the chassis overlay shows
   where that frame sits).
-- The two-piece actuator split (rod-end centre at Z 0, front cap at 118 mm,
-  motor-mount block centred at 450 mm, rod top at 215 mm) is an estimate: the
-  published data only gives the 80 x 80 x 580 mm envelope, 150 mm stroke
-  (100 mm used on the horizontal actuators) and rod-end style.  In the static
-  CAD the two pieces are separate solids at mid-stroke, with 88 mm (vertical:
-  foot top 30 → front cap 118) or 84 mm (horizontal: hub top 34 → cap 118) of
-  Ø16 rod exposed.
+- All 7 actuators are the same RS unit (same cylinder assembly and same piston
+  rod with conical rubber foot), as shown on eRacing-Lab's RS ULTIMATE / RS
+  SOLO renders; the horizontal ones are captured in wide clevis forks rather
+  than the puck sockets.  The two-piece split (foot tip at Z 0, front cap at
+  118 mm, motor-mount block centred at 450 mm, rod top at 215 mm) is an
+  estimate: published data only gives the 80 x 80 x 580 mm envelope, 150 mm
+  stroke (100 mm used on the horizontal actuators) and the conical foot.  In
+  the static CAD the two pieces are separate solids at mid-stroke, with 88 mm
+  (foot top 30 → front cap 118) of Ø16 rod exposed.
+- In the viewer the vertical rods rotate with their cylinder about the puck
+  contact point; the rigid rig rotation moves the cylinder's foot plane a few
+  millimetres sideways at full pitch/roll (e.g. ~7 mm at 11.4° roll), which a
+  real suspension puck / ball joint absorbs and the model ignores.
+- The horizontal actuator kinematics assume the motor-mount block (trunnion)
+  is fixed to the lower layer and the foot pivots in the upper clevis at the
+  neutral rod-end position; in the real kit the actuator bodies are clamped to
+  the cockpit/chassis, so this is a best-effort visualisation of the same
+  extension/compression geometry.
 - Chassis presets for P1X Pro / TR160 use published overall base dimensions
   only; crossmember positions are not published and are left empty.
 - "Red on Black" and "All Black" share geometry; only viewer colours differ.
@@ -375,15 +412,15 @@ passes through the surge motor-mount block (hidden inside it).
 | `exports/rs-ultimate-platform.step` | Aluminium extrusion platform only: 19 solids (11 extrusions + 8 brackets) |
 | `exports/rs-ultimate.step` | Complete mechanical kit: 53 solids, 1100 x 1390 x 780 mm |
 | `exports/rs-ultimate-with-electronics.step` | Mechanical kit + controller, 7 drivers, power unit: 62 solids |
-| `exports/parts/<part-key>.step` | One STEP per unique part design (21 files) |
+| `exports/parts/<part-key>.step` | One STEP per unique part design (20 files) |
 | `exports/chassis/<preset>-overlay.step` | Cockpit base-frame reference overlay(s) on the upper layer |
 | `exports/chassis/<preset>-fit.json` | Per-preset fit report |
 | `exports/chassis/tk-racing-pro-on-platform.step` | RS platform + TK Racing Pro chassis overlay (58 solids) |
 | `exports/chassis/chassis-fits.json` | All preset fit reports |
 | `exports/metrics.json`, `exports/bom.json` | Volumes, envelopes, spacing limits, BOM |
 | `exports/rs-ultimate-viewer.html`, `docs/index.html` | Self-contained interactive viewer (same page) |
-| `models/rs-ultimate-red-black.glb`, `models/rs-ultimate-all-black.glb` | Viewer colourway GLBs (20 nodes) |
-| `viewer.json` | Viewer manifest (2 finishes, 20 layers each, 6 presets, 6 motion sliders) |
+| `models/rs-ultimate-red-black.glb`, `models/rs-ultimate-all-black.glb` | Viewer colourway GLBs (32 nodes: 4 vertical stations split per corner) |
+| `viewer.json` | Viewer manifest (2 finishes, 64 layer entries / 20 sidebar layers, 10 presets, 8 motion sliders) |
 
 Regenerate exports and the viewer:
 

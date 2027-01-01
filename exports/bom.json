@@ -1,24 +1,17 @@
 [
   {
     "category": "actuators",
-    "material": "RS series actuator cylinder assembly: 80 x 80 mm body, motor mount, 80 mm flange 750 W servo",
+    "material": "RS series actuator cylinder assembly: 80 x 80 mm body, motor mount, 80 mm flange 750 W servo (same unit for all 7 actuators)",
     "modelled": 7,
     "part": "rs-actuator-body",
     "quantity": 7
   },
   {
     "category": "actuators",
-    "material": "RS series actuator piston rod + rod-end eyelet, 100 mm working stroke",
-    "modelled": 3,
-    "part": "rs-actuator-rod-horizontal",
-    "quantity": 3
-  },
-  {
-    "category": "actuators",
-    "material": "RS series actuator piston rod + conical foot, 150 mm stroke",
-    "modelled": 4,
-    "part": "rs-actuator-rod-vertical",
-    "quantity": 4
+    "material": "RS series actuator piston rod + conical rubber foot (same unit for all 7 actuators; 150 mm stroke, 100 mm used horizontally)",
+    "modelled": 7,
+    "part": "rs-actuator-rod",
+    "quantity": 7
   },
   {
     "category": "bottom",
@@ -99,7 +92,7 @@
   },
   {
     "category": "mounts",
-    "material": "Steel/derlin rod-end clevis (approx.)",
+    "material": "Steel/derlin clevis fork capturing the conical foot (approx.)",
     "modelled": 2,
     "part": "tl-clevis",
     "quantity": 2

@@ -38,9 +38,8 @@ EXPECTED_MECHANICAL_QUANTITIES = {
     "suspension-puck": 4,
     "omni-pod": 1,
     "pivot-bridge": 1,
-    "rs-actuator-body": 7,  # 4 vertical + 2 TL + 1 surge cylinder assemblies
-    "rs-actuator-rod-vertical": 4,  # piston rods + conical feet
-    "rs-actuator-rod-horizontal": 3,  # piston rods + eyelets (2 TL + surge)
+    "rs-actuator-body": 7,  # the same cylinder assembly on all 7 actuators
+    "rs-actuator-rod": 7,  # the same piston rod + conical foot on all 7 actuators
     "tl-clevis": 2,
     "tl-saddle": 2,
     "surge-clevis": 1,
@@ -157,17 +156,18 @@ def test_assembly_instances_and_envelope(instances, assembly) -> None:
         assert (body.min.X + body.max.X) / 2 == pytest.approx((rod.min.X + rod.max.X) / 2, abs=1e-6)
         assert rod.min.Z == pytest.approx(200.0, abs=1e-3)  # foot tip on the puck
         assert rod.max.Z == pytest.approx(415.0, abs=1e-3)  # hidden rod top (215 mm)
-    # horizontal actuators: 3 bodies + 3 rods; rods carry the eye ring at z = 0
-    horizontals = [i for i in instances if i.part_key.startswith("rs-actuator-")]
-    assert Counter(i.part_key for i in horizontals) == Counter(
-        {"rs-actuator-body": 7, "rs-actuator-rod-vertical": 4, "rs-actuator-rod-horizontal": 3}
+    # all 7 actuators are the same two solids: cylinder assembly + rod with conical foot
+    actuators = [i for i in instances if i.part_key.startswith("rs-actuator-")]
+    assert Counter(i.part_key for i in actuators) == Counter(
+        {"rs-actuator-body": 7, "rs-actuator-rod": 7}
     )
     surge_rod = by_name["surge-actuator-rod"]
-    assert surge_rod.size.X == pytest.approx(24.0, abs=1e-3)  # eye hub Ø24 across the ring axis
-    assert surge_rod.size.Z == pytest.approx(40.0, abs=1e-3)  # eye ring Ø40
-    assert surge_rod.size.Y == pytest.approx(235.0, abs=1e-3)  # -20 .. 215 along the surge axis
+    assert surge_rod.size.X == pytest.approx(53.0, abs=1e-3)  # conical foot Ø53 across the surge axis
+    assert surge_rod.size.Z == pytest.approx(53.0, abs=1e-3)
+    assert surge_rod.size.Y == pytest.approx(215.0, abs=1e-3)  # foot tip at -520 -> rod top at -305
     surge_body = by_name["surge-actuator-body"]
     assert surge_body.size.Y == pytest.approx(462.0, abs=1e-3)  # 118 .. 580 along the axis
+    assert surge_body.size.X == pytest.approx(84.0, abs=1e-3)  # 80 body + 84 mm mount block
 
 
 def test_default_hardware_positions(instances) -> None:
@@ -204,7 +204,7 @@ def test_electronic_display_layout(with_electronics_instances) -> None:
 def test_unique_parts_are_single_valid_solids(parts) -> None:
     expected = set(EXPECTED_MECHANICAL_QUANTITIES) | {"amc-controller", "servo-driver", "power-unit"}
     assert set(parts) == expected
-    assert len(parts) == 21
+    assert len(parts) == 20
     for key, part in parts.items():
         assert len(part.solids()) == 1, key
         assert part.is_valid, key
@@ -212,11 +212,10 @@ def test_unique_parts_are_single_valid_solids(parts) -> None:
     body = parts["rs-actuator-body"].bounding_box()
     assert (body.min.Z, body.max.Z) == (pytest.approx(118.0), pytest.approx(580.0))
     assert body.size.Y == pytest.approx(84.0, abs=1e-6)
-    knob = parts["rs-actuator-rod-vertical"].bounding_box()
+    knob = parts["rs-actuator-rod"].bounding_box()
     assert (knob.min.Z, knob.max.Z) == (pytest.approx(0.0), pytest.approx(215.0))
-    eye = parts["rs-actuator-rod-horizontal"].bounding_box()
-    assert (eye.min.Z, eye.max.Z) == (pytest.approx(-20.0), pytest.approx(215.0))
-    assert eye.size.X == pytest.approx(40.0, abs=1e-6)
+    assert knob.size.X == pytest.approx(53.0, abs=1e-6)  # conical foot Ø53
+    assert knob.size.Y == pytest.approx(53.0, abs=1e-6)
 
 
 def test_bom() -> None:
@@ -232,7 +231,7 @@ def test_bom() -> None:
     assert rows["amc-controller"]["quantity"] == 1
     assert rows["power-unit"]["quantity"] == 1
     assert sum(row["modelled"] for row in rows.values()) == 53 + 9
-    assert len(rows) == 21
+    assert len(rows) == 20
 
 
 def test_committed_exports_exist_and_match(instances, platform) -> None:
@@ -253,15 +252,15 @@ def test_committed_exports_exist_and_match(instances, platform) -> None:
     assert metrics["assembly_with_electronics"]["solid_count"] == 62
     assert metrics["assembly"]["size_mm"][2] == pytest.approx(780.0, abs=1e-3)
     assert metrics["platform"]["size_mm"] == pytest.approx([1100.0, 1390.0, 170.0], abs=1e-3)
-    assert len(metrics["parts"]) == 21
+    assert len(metrics["parts"]) == 20
     # metrics agree with the freshly built assemblies (volumes in mm^3)
     assert metrics["platform"]["volume_mm3"] == pytest.approx(platform.volume, rel=1e-6)
     assert metrics["assembly"]["volume_mm3"] == pytest.approx(
         sum(i.body.volume for i in instances), rel=1e-6
     )
     bom_json = json.loads((EXPORTS / "bom.json").read_text(encoding="utf-8"))
-    assert len(bom_json) == 21
-    assert len(list((EXPORTS / "parts").glob("*.step"))) == 21
+    assert len(bom_json) == 20
+    assert len(list((EXPORTS / "parts").glob("*.step"))) == 20
     # chassis exports
     fits = json.loads((EXPORTS / "chassis" / "chassis-fits.json").read_text(encoding="utf-8"))
     assert set(fits) >= {"generic-40-series", "tk-racing-pro", "sim-lab-p1x-pro", "trak-racer-tr160"}

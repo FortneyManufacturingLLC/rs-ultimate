@@ -44,9 +44,8 @@ def test_two_viewer_groups(nodes, instances) -> None:
         assert shapes, key
         assert all(len(s.solids()) == 1 and s.is_valid for s in shapes), key
     keys = [i.part_key for i in instances]
-    assert keys.count("rs-actuator-body") == 7  # 4 vertical + 2 TL + 1 surge
-    assert keys.count("rs-actuator-rod-vertical") == 4
-    assert keys.count("rs-actuator-rod-horizontal") == 3
+    assert keys.count("rs-actuator-body") == 7  # the same cylinder assembly on all 7 actuators
+    assert keys.count("rs-actuator-rod") == 7  # the same piston rod + conical foot on all 7
     assert keys.count("extrusion-40120-1100") == 4
     assert "amc-controller" not in keys  # electronics are not part of the rig layers
 

@@ -10,28 +10,35 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "viewer.json"
 MODELS = ROOT / "models"
 
-EXPECTED_NODES = {
-    "bottom_frame",
-    "upper_frame",
-    "corner_brackets",
-    "sliding_plates",
-    "slick_tires",
-    "suspension_pucks",
-    "omni_pod",
-    "pivot_bridge",
-    "vertical_actuator_bodies",
-    "vertical_actuator_rods",
-    "tl_actuator_rear_body",
-    "tl_actuator_rear_rod",
-    "tl_actuator_front_body",
-    "tl_actuator_front_rod",
-    "surge_actuator_body",
-    "surge_actuator_rod",
-    "actuator_upper_mounts",
-    "actuator_lower_mounts",
-    "electronics",
-    "chassis_overlay",
+CORNERS = ("fl", "fr", "rr", "rl")
+
+#: Sidebar layers (one checkbox each) -> GLB node names.  The four vertical-actuator stations
+#: are split per corner so the viewer can move them with the adjustable actuator spacing.
+LAYER_NODES = {
+    "bottom_frame": ("bottom_frame",),
+    "upper_frame": ("upper_frame",),
+    "corner_brackets": ("corner_brackets",),
+    "sliding_plates": ("sliding_plates",),
+    "slick_tires": tuple(f"slick_tire_{k}" for k in CORNERS),
+    "suspension_pucks": tuple(f"suspension_puck_{k}" for k in CORNERS),
+    "omni_pod": ("omni_pod",),
+    "pivot_bridge": ("pivot_bridge",),
+    "vertical_actuator_bodies": tuple(f"vertical_actuator_body_{k}" for k in CORNERS),
+    "vertical_actuator_rods": tuple(f"vertical_actuator_rod_{k}" for k in CORNERS),
+    "tl_actuator_rear_body": ("tl_actuator_rear_body",),
+    "tl_actuator_rear_rod": ("tl_actuator_rear_rod",),
+    "tl_actuator_front_body": ("tl_actuator_front_body",),
+    "tl_actuator_front_rod": ("tl_actuator_front_rod",),
+    "surge_actuator_body": ("surge_actuator_body",),
+    "surge_actuator_rod": ("surge_actuator_rod",),
+    "actuator_upper_mounts": ("actuator_upper_mounts",),
+    "actuator_lower_mounts": ("actuator_lower_mounts",),
+    "electronics": ("electronics",),
+    "chassis_overlay": ("chassis_overlay",),
 }
+EXPECTED_CATEGORIES = set(LAYER_NODES)
+EXPECTED_NODES = {node for nodes in LAYER_NODES.values() for node in nodes}
+NODE_CATEGORY = {node: cat for cat, nodes in LAYER_NODES.items() for node in nodes}
 FINISHES = ("red-black", "all-black")
 
 
@@ -56,8 +63,8 @@ def test_manifest_covers_finishes_and_nodes() -> None:
     controls = {c["id"]: c for c in manifest["controls"]}
     assert controls["finish"]["default"] == "red-black"
     assert {o["value"] for o in controls["finish"]["options"]} == set(FINISHES)
-    for node in EXPECTED_NODES:
-        assert f"show_{node}" in controls
+    assert len(EXPECTED_NODES) == 32 and len(EXPECTED_CATEGORIES) == 20
+    assert set(controls) == {"finish"} | {f"show_{cat}" for cat in EXPECTED_CATEGORIES}
     layers = manifest["layers"]
     assert len(layers) == len(FINISHES) * len(EXPECTED_NODES)
     seen = set()
@@ -66,7 +73,7 @@ def test_manifest_covers_finishes_and_nodes() -> None:
         node = layer["node"]
         assert finish in FINISHES and node in EXPECTED_NODES
         assert layer["glb"] == f"models/rs-ultimate-{finish}.glb"
-        assert layer["when"][f"show_{node}"] is True
+        assert layer["when"][f"show_{NODE_CATEGORY[node]}"] is True
         seen.add((finish, node))
     assert seen == {(f, n) for f in FINISHES for n in EXPECTED_NODES}
 

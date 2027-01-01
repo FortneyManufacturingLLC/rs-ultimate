@@ -9,7 +9,7 @@
     ],
     "kicker": "ERACING-LAB / RS ULTIMATE GEN 2",
     "heading_html": "eRacing-Lab <span>RS ULTIMATE Gen 2</span>",
-    "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. Use the <strong>6-DOF motion</strong> sliders (centred on neutral) to move the rig one axis at a time inside the real actuator strokes: the upper layer and rig slide and yaw on the 3 horizontal actuators, the rig heaves, pitches and rolls on the 4 vertical actuators, and sliders pull each other back toward centre when the strokes run out. Toggle any layer, switch finishes, show the mounted TK Racing Pro chassis overlay, and try the Explode slider.",
+    "lead_html": "Best-effort open reference model of the <strong>eRacing-Lab RS ULTIMATE Gen 2</strong> 6DOF motion platform, rebuilt in Python with build123d. All eleven 40-series aluminium extrusions (A-E: 40120, 40160, 4080), the corner brackets and the countersunk upper-layer holes follow eRacing-Lab's published RS COMPETITION profile drawing. The actuators, slick hardware, Omni Pod, mounts and electronics are parametric blockouts measured from product renders and photos &mdash; <strong>not for fabrication</strong>. All 7 actuators are modelled as the same RS unit (cylinder assembly + piston rod with conical foot). Use the <strong>6-DOF pose</strong> sliders to move the rig inside the real actuator strokes, and the two <strong>vertical-actuator spacing</strong> sliders to place the four vertical actuators (with their pucks and slick rings) anywhere in the chassis-fit range &mdash; the stroke limits and pivot angles follow the spacing. Toggle any layer, switch finishes, show the mounted TK Racing Pro chassis overlay, and try the Explode slider.",
     "specs": [
       {
         "label": "Platform",
@@ -17,25 +17,26 @@
       },
       {
         "label": "Full kit",
-        "value": "1100 &times; 1390 &times; 780 mm &middot; 53 solids (two-piece actuators)"
+        "value": "1100 &times; 1390 &times; 780 mm &middot; 53 solids &middot; 7 identical two-piece RS actuators"
       },
       {
         "label": "6-DOF travel",
-        "value": "&plusmn;75 mm heave &middot; &plusmn;8.4&deg; pitch &middot; &plusmn;11.4&deg; roll &middot; &plusmn;50 mm surge/sway &middot; 10&deg; yaw"
+        "value": "&plusmn;75 mm heave &middot; &plusmn;50 mm surge/sway &middot; 10&deg; yaw &middot; pitch/roll depend on spacing (&plusmn;8.4&deg;/&plusmn;11.4&deg; at 752 &times; 1020 mm)"
       },
       {
-        "label": "Chassis fit",
-        "value": "actuators 684-826 &times; 1020-1100 mm"
+        "label": "Actuator spacing",
+        "value": "684-826 mm L-R &times; 1020-1100 mm F-R (adjustable with the spacing sliders)"
       }
     ],
     "hints": [
       "Drag to orbit",
       "Scroll to zoom",
       "Drag the motion sliders to move the rig",
+      "Adjust actuator spacing below them",
       "Toggle layers in the sidebar"
     ],
     "mark_html": "FortneyMFG <span class=\"sep\">/</span> RS ULTIMATE Gen 2",
-    "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> every actuator is two solids &mdash; a cylinder assembly and a piston rod that slides in it. The 4 vertical cylinder assemblies rise with the rig, pitch and roll about the actuator-foot plane (&plusmn;376 &times; &plusmn;510 mm, 150 mm stroke -> &plusmn;75 mm); their piston rods + feet stay seated in the red suspension pucks, so the rods visibly extend. The 2 Traction-Loss (Y = &plusmn;255 mm) and 1 Surge actuators (centreline) have 100 mm working stroke -> &plusmn;50 mm: each cylinder assembly pivots about its motor-end trunnion while its piston rod + eyelet follows the upper-layer clevis; stroke is the exact eye-to-trunnion distance change. The upper layer, the black slick rings, pucks, Omni Pod, pivot bridge and upper clevises move with surge/sway/yaw. Slider ranges are the pure-axis travel; combined poses are limited to the actuator strokes (the <code>constrain</code> solver pulls conflicting sliders toward centre). The chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails; the actuators do not telescope inside the model files (the neutral CAD shows them at mid-stroke, 88-98 mm of rod exposed). Chassis presets and actuator-spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
+    "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by eRacing-Lab. Dimensions A-E and the 1100 &times; 1390 footprint / 130 mm frame height come from eRacing-Lab's published RS COMPETITION drawings. Unpublished details (actuator internals, slick hardware, Omni Pod, mounts, electronics, the exact 3D placement of the horizontal actuators) are approximate reconstructions for visualisation only &mdash; do not fabricate from them. <strong>Motion model:</strong> all 7 actuators are the same two-piece RS unit &mdash; a cylinder assembly (body, motor mount, 80 mm servo) and a piston rod with a conical foot. The 4 vertical cylinder assemblies rise with the rig and pitch/roll about the actuator-foot plane (150 mm stroke &rarr; &plusmn;75 mm); their piston rods + feet stay seated in the red suspension pucks, telescope out of the bodies, and tilt with their cylinder (the foot is a ball joint in the puck). The 2 Traction-Loss (Y = &plusmn;255 mm) and 1 Surge actuators (centreline) have 100 mm working stroke &rarr; &plusmn;50 mm: the same actuator fitted horizontally, its conical foot captured in the upper-layer clevis fork; each cylinder assembly pivots about its motor-end trunnion while its piston rod follows the clevis and stays collinear with the body. The upper layer, black slick rings, pucks, Omni Pod, pivot bridge and upper clevises move with surge/sway/yaw. <strong>Actuator spacing:</strong> the two spacing sliders move the 4 vertical actuators, pucks and slick rings over the D beams from 684 to 826 mm (left-right) and 1020 to 1100 mm (front-rear) &mdash; the range this geometry supports inside eRacing-Lab's 660-830 &times; 1020-1100 mm chassis requirement. The vertical stroke constraints use the current half-spacings (heave &plusmn; pitch&middot;spanY/2 &plusmn; roll&middot;spanX/2 &le; 75 mm), so pure pitch travel shrinks from &plusmn;8.4&deg; at 1020 mm to &plusmn;7.8&deg; at 1100 mm and pure roll from &plusmn;12.55&deg; at 684 mm to &plusmn;10.4&deg; at 826 mm; the slider ranges update live and conflicting sliders are pulled back toward centre. The chassis overlay is the TK Racing Pro base frame mounted 50 mm above the E rails. Neutral CAD shows the actuators at mid-stroke (88 mm of rod exposed). Chassis presets and spacing checks live in <code>rs_ultimate.chassis</code>; see <code>docs/RS_ULTIMATE_RESEARCH.md</code>.",
     "count_noun": "bodies visible",
     "stage_badge": "eRacing-Lab RS ULTIMATE Gen 2 / build123d / open reference"
   },
@@ -91,14 +92,14 @@
     {
       "id": "show_slick_tires",
       "type": "checkbox",
-      "label": "Slick Tire polymer rings - 4 (ride and slide with the upper layer)",
+      "label": "Slick Tire polymer rings - 4 (ride and slide with the upper layer; follow actuator spacing)",
       "section": "RS COMPETITION hardware (approx.)",
       "default": true
     },
     {
       "id": "show_suspension_pucks",
       "type": "checkbox",
-      "label": "Hard/soft suspension pucks - 4 (on the D beams)",
+      "label": "Hard/soft suspension pucks - 4 (on the D beams; follow actuator spacing)",
       "section": "RS COMPETITION hardware (approx.)",
       "default": true
     },
@@ -119,71 +120,71 @@
     {
       "id": "show_vertical_actuator_bodies",
       "type": "checkbox",
-      "label": "Vertical actuators - 4 cylinder assemblies + motors (rise with the rig)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "label": "Vertical actuators - 4 cylinder assemblies + motors (rise with the rig; follow actuator spacing)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_vertical_actuator_rods",
       "type": "checkbox",
-      "label": "Vertical actuators - 4 piston rods + feet (stay on the pucks, extend)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "label": "Vertical actuators - 4 piston rods + conical feet (stay in the pucks, tilt with the cylinder, extend)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_tl_actuator_rear_body",
       "type": "checkbox",
       "label": "Rear TL actuator - cylinder assembly (pivots on its trunnion)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_tl_actuator_rear_rod",
       "type": "checkbox",
-      "label": "Rear TL actuator - piston rod + eyelet (follows the upper clevis)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "label": "Rear TL actuator - piston rod + conical foot (follows the upper clevis)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_tl_actuator_front_body",
       "type": "checkbox",
       "label": "Front TL actuator - cylinder assembly (pivots on its trunnion)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_tl_actuator_front_rod",
       "type": "checkbox",
-      "label": "Front TL actuator - piston rod + eyelet (follows the upper clevis)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "label": "Front TL actuator - piston rod + conical foot (follows the upper clevis)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_surge_actuator_body",
       "type": "checkbox",
       "label": "Surge actuator - cylinder assembly (pivots on its trunnion)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_surge_actuator_rod",
       "type": "checkbox",
-      "label": "Surge actuator - piston rod + eyelet (follows the front D-beam clevis)",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "label": "Surge actuator - piston rod + conical foot (follows the front D-beam clevis)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_actuator_upper_mounts",
       "type": "checkbox",
-      "label": "TL rod-end clevises (E rails) + surge rod-end clevis (front D beam); move with the upper layer",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "label": "Clevis forks capturing the TL + surge conical feet (E rails / front D beam); move with the upper layer",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
       "id": "show_actuator_lower_mounts",
       "type": "checkbox",
       "label": "TL motor-end saddles (C rails) + surge motor-end riser (B crossmember); fixed to the bottom layer",
-      "section": "Actuators & mounts (two pieces, approx.)",
+      "section": "Actuators & mounts (same RS unit x 7, two pieces, approx.)",
       "default": true
     },
     {
@@ -244,26 +245,92 @@
       "explode": 0.2
     },
     {
-      "id": "slick_tires_red-black",
+      "id": "slick_tire_fl_red-black",
       "glb": "models/rs-ultimate-red-black.glb",
-      "node": "slick_tires",
+      "node": "slick_tire_fl",
       "when": {
         "finish": "red-black",
         "show_slick_tires": true
       },
       "explode": 0.25,
-      "motion": "upper"
+      "motion": "upper_corner_fl"
     },
     {
-      "id": "suspension_pucks_red-black",
+      "id": "slick_tire_fr_red-black",
       "glb": "models/rs-ultimate-red-black.glb",
-      "node": "suspension_pucks",
+      "node": "slick_tire_fr",
+      "when": {
+        "finish": "red-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25,
+      "motion": "upper_corner_fr"
+    },
+    {
+      "id": "slick_tire_rr_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "slick_tire_rr",
+      "when": {
+        "finish": "red-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25,
+      "motion": "upper_corner_rr"
+    },
+    {
+      "id": "slick_tire_rl_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "slick_tire_rl",
+      "when": {
+        "finish": "red-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25,
+      "motion": "upper_corner_rl"
+    },
+    {
+      "id": "suspension_puck_fl_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "suspension_puck_fl",
       "when": {
         "finish": "red-black",
         "show_suspension_pucks": true
       },
       "explode": 0.45,
-      "motion": "upper"
+      "motion": "upper_corner_fl"
+    },
+    {
+      "id": "suspension_puck_fr_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "suspension_puck_fr",
+      "when": {
+        "finish": "red-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45,
+      "motion": "upper_corner_fr"
+    },
+    {
+      "id": "suspension_puck_rr_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "suspension_puck_rr",
+      "when": {
+        "finish": "red-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45,
+      "motion": "upper_corner_rr"
+    },
+    {
+      "id": "suspension_puck_rl_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "suspension_puck_rl",
+      "when": {
+        "finish": "red-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45,
+      "motion": "upper_corner_rl"
     },
     {
       "id": "omni_pod_red-black",
@@ -288,26 +355,92 @@
       "motion": "upper"
     },
     {
-      "id": "vertical_actuator_bodies_red-black",
+      "id": "vertical_actuator_body_fl_red-black",
       "glb": "models/rs-ultimate-red-black.glb",
-      "node": "vertical_actuator_bodies",
+      "node": "vertical_actuator_body_fl",
       "when": {
         "finish": "red-black",
         "show_vertical_actuator_bodies": true
       },
       "explode": 0.95,
-      "motion": "rig"
+      "motion": "rig_corner_fl"
     },
     {
-      "id": "vertical_actuator_rods_red-black",
+      "id": "vertical_actuator_body_fr_red-black",
       "glb": "models/rs-ultimate-red-black.glb",
-      "node": "vertical_actuator_rods",
+      "node": "vertical_actuator_body_fr",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuator_bodies": true
+      },
+      "explode": 0.95,
+      "motion": "rig_corner_fr"
+    },
+    {
+      "id": "vertical_actuator_body_rr_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuator_body_rr",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuator_bodies": true
+      },
+      "explode": 0.95,
+      "motion": "rig_corner_rr"
+    },
+    {
+      "id": "vertical_actuator_body_rl_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuator_body_rl",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuator_bodies": true
+      },
+      "explode": 0.95,
+      "motion": "rig_corner_rl"
+    },
+    {
+      "id": "vertical_actuator_rod_fl_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuator_rod_fl",
       "when": {
         "finish": "red-black",
         "show_vertical_actuator_rods": true
       },
       "explode": 0.95,
-      "motion": "upper"
+      "motion": "rod_fl"
+    },
+    {
+      "id": "vertical_actuator_rod_fr_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuator_rod_fr",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuator_rods": true
+      },
+      "explode": 0.95,
+      "motion": "rod_fr"
+    },
+    {
+      "id": "vertical_actuator_rod_rr_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuator_rod_rr",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuator_rods": true
+      },
+      "explode": 0.95,
+      "motion": "rod_rr"
+    },
+    {
+      "id": "vertical_actuator_rod_rl_red-black",
+      "glb": "models/rs-ultimate-red-black.glb",
+      "node": "vertical_actuator_rod_rl",
+      "when": {
+        "finish": "red-black",
+        "show_vertical_actuator_rods": true
+      },
+      "explode": 0.95,
+      "motion": "rod_rl"
     },
     {
       "id": "tl_actuator_rear_body_red-black",
@@ -459,26 +592,92 @@
       "explode": 0.2
     },
     {
-      "id": "slick_tires_all-black",
+      "id": "slick_tire_fl_all-black",
       "glb": "models/rs-ultimate-all-black.glb",
-      "node": "slick_tires",
+      "node": "slick_tire_fl",
       "when": {
         "finish": "all-black",
         "show_slick_tires": true
       },
       "explode": 0.25,
-      "motion": "upper"
+      "motion": "upper_corner_fl"
     },
     {
-      "id": "suspension_pucks_all-black",
+      "id": "slick_tire_fr_all-black",
       "glb": "models/rs-ultimate-all-black.glb",
-      "node": "suspension_pucks",
+      "node": "slick_tire_fr",
+      "when": {
+        "finish": "all-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25,
+      "motion": "upper_corner_fr"
+    },
+    {
+      "id": "slick_tire_rr_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "slick_tire_rr",
+      "when": {
+        "finish": "all-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25,
+      "motion": "upper_corner_rr"
+    },
+    {
+      "id": "slick_tire_rl_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "slick_tire_rl",
+      "when": {
+        "finish": "all-black",
+        "show_slick_tires": true
+      },
+      "explode": 0.25,
+      "motion": "upper_corner_rl"
+    },
+    {
+      "id": "suspension_puck_fl_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "suspension_puck_fl",
       "when": {
         "finish": "all-black",
         "show_suspension_pucks": true
       },
       "explode": 0.45,
-      "motion": "upper"
+      "motion": "upper_corner_fl"
+    },
+    {
+      "id": "suspension_puck_fr_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "suspension_puck_fr",
+      "when": {
+        "finish": "all-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45,
+      "motion": "upper_corner_fr"
+    },
+    {
+      "id": "suspension_puck_rr_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "suspension_puck_rr",
+      "when": {
+        "finish": "all-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45,
+      "motion": "upper_corner_rr"
+    },
+    {
+      "id": "suspension_puck_rl_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "suspension_puck_rl",
+      "when": {
+        "finish": "all-black",
+        "show_suspension_pucks": true
+      },
+      "explode": 0.45,
+      "motion": "upper_corner_rl"
     },
     {
       "id": "omni_pod_all-black",
@@ -503,26 +702,92 @@
       "motion": "upper"
     },
     {
-      "id": "vertical_actuator_bodies_all-black",
+      "id": "vertical_actuator_body_fl_all-black",
       "glb": "models/rs-ultimate-all-black.glb",
-      "node": "vertical_actuator_bodies",
+      "node": "vertical_actuator_body_fl",
       "when": {
         "finish": "all-black",
         "show_vertical_actuator_bodies": true
       },
       "explode": 0.95,
-      "motion": "rig"
+      "motion": "rig_corner_fl"
     },
     {
-      "id": "vertical_actuator_rods_all-black",
+      "id": "vertical_actuator_body_fr_all-black",
       "glb": "models/rs-ultimate-all-black.glb",
-      "node": "vertical_actuator_rods",
+      "node": "vertical_actuator_body_fr",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuator_bodies": true
+      },
+      "explode": 0.95,
+      "motion": "rig_corner_fr"
+    },
+    {
+      "id": "vertical_actuator_body_rr_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuator_body_rr",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuator_bodies": true
+      },
+      "explode": 0.95,
+      "motion": "rig_corner_rr"
+    },
+    {
+      "id": "vertical_actuator_body_rl_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuator_body_rl",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuator_bodies": true
+      },
+      "explode": 0.95,
+      "motion": "rig_corner_rl"
+    },
+    {
+      "id": "vertical_actuator_rod_fl_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuator_rod_fl",
       "when": {
         "finish": "all-black",
         "show_vertical_actuator_rods": true
       },
       "explode": 0.95,
-      "motion": "upper"
+      "motion": "rod_fl"
+    },
+    {
+      "id": "vertical_actuator_rod_fr_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuator_rod_fr",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuator_rods": true
+      },
+      "explode": 0.95,
+      "motion": "rod_fr"
+    },
+    {
+      "id": "vertical_actuator_rod_rr_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuator_rod_rr",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuator_rods": true
+      },
+      "explode": 0.95,
+      "motion": "rod_rr"
+    },
+    {
+      "id": "vertical_actuator_rod_rl_all-black",
+      "glb": "models/rs-ultimate-all-black.glb",
+      "node": "vertical_actuator_rod_rl",
+      "when": {
+        "finish": "all-black",
+        "show_vertical_actuator_rods": true
+      },
+      "explode": 0.95,
+      "motion": "rod_rl"
     },
     {
       "id": "tl_actuator_rear_body_all-black",
@@ -637,7 +902,7 @@
     {
       "id": "full-red-black",
       "label": "RS ULTIMATE - Red on Black",
-      "description": "Complete mechanical kit: extrusion platform, slick hardware, Omni Pod, 7 actuators and mounts.",
+      "description": "Complete mechanical kit: extrusion platform, slick hardware, Omni Pod, 7 identical two-piece RS actuators and mounts.",
       "view": "iso",
       "controls": {
         "finish": "red-black",
@@ -753,7 +1018,7 @@
     {
       "id": "pose-lean-back",
       "label": "Pose: full lean back (8.4\u00b0)",
-      "description": "Full lean back: rear actuators at -75 mm, front at +75 mm. Now drag Heave up - the lean returns to centre automatically as heave rises.",
+      "description": "Full lean back at the default spacing: rear actuators at -75 mm, front at +75 mm. Drag Heave up and the lean returns to centre automatically.",
       "view": "iso",
       "controls": {
         "finish": "red-black",
@@ -848,6 +1113,72 @@
       }
     },
     {
+      "id": "spacing-wide",
+      "label": "Spacing: 826 \u00d7 1100 mm (max)",
+      "description": "Widest realisable vertical-actuator spacing (pucks just fit on the D beams). Pitch travel drops to \u00b17.8\u00b0 and roll to \u00b110.4\u00b0.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuator_bodies": true,
+        "show_vertical_actuator_rods": true,
+        "show_tl_actuator_rear_body": true,
+        "show_tl_actuator_rear_rod": true,
+        "show_tl_actuator_front_body": true,
+        "show_tl_actuator_front_rod": true,
+        "show_surge_actuator_body": true,
+        "show_surge_actuator_rod": true,
+        "show_actuator_upper_mounts": true,
+        "show_actuator_lower_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": true
+      },
+      "motion": {
+        "spanX": 826.0,
+        "spanY": 1100.0
+      }
+    },
+    {
+      "id": "spacing-narrow",
+      "label": "Spacing: 684 \u00d7 1020 mm (min)",
+      "description": "Narrowest vertical-actuator spacing (pucks clear the E rails). Roll travel grows to \u00b112.55\u00b0.",
+      "view": "iso",
+      "controls": {
+        "finish": "red-black",
+        "show_bottom_frame": true,
+        "show_upper_frame": true,
+        "show_corner_brackets": true,
+        "show_sliding_plates": true,
+        "show_slick_tires": true,
+        "show_suspension_pucks": true,
+        "show_omni_pod": true,
+        "show_pivot_bridge": true,
+        "show_vertical_actuator_bodies": true,
+        "show_vertical_actuator_rods": true,
+        "show_tl_actuator_rear_body": true,
+        "show_tl_actuator_rear_rod": true,
+        "show_tl_actuator_front_body": true,
+        "show_tl_actuator_front_rod": true,
+        "show_surge_actuator_body": true,
+        "show_surge_actuator_rod": true,
+        "show_actuator_upper_mounts": true,
+        "show_actuator_lower_mounts": true,
+        "show_electronics": false,
+        "show_chassis_overlay": true
+      },
+      "motion": {
+        "spanX": 684.0,
+        "spanY": 1020.0
+      }
+    },
+    {
       "id": "everything",
       "label": "Everything incl. electronics",
       "description": "Full kit plus the electronics display layout (controller, 7 drivers, power unit) behind the platform.",
@@ -878,9 +1209,9 @@
     }
   ],
   "motion": {
-    "section": "6-DOF motion (RS ULTIMATE)",
-    "help": "Sliders are centred on neutral. Move the rig one axis at a time; when an actuator reaches its stroke, the other sliders are pulled back toward centre automatically. Double-click a slider to re-centre it.",
-    "center_label": "Center all (neutral pose)",
+    "section": "6-DOF motion & actuator spacing",
+    "help": "Pose sliders are centred on neutral; move the rig one axis at a time and the others are pulled back toward centre when an actuator reaches its stroke. The two spacing sliders move the four vertical actuators, pucks and slick rings over the D beams (684-826 mm left-right \u00d7 1020-1100 mm front-rear); pitch/roll travel and the pivot geometry follow the spacing. Double-click a slider to reset just that slider.",
+    "center_label": "Reset pose + default spacing",
     "script": "tools/motion.js",
     "sliders": [
       {
@@ -893,7 +1224,8 @@
         "default": 0.0,
         "precision": 1,
         "neg_label": "down 75",
-        "pos_label": "up 75"
+        "pos_label": "up 75",
+        "group": "6-DOF pose"
       },
       {
         "id": "pitch",
@@ -905,19 +1237,21 @@
         "default": 0.0,
         "precision": 2,
         "neg_label": "nose down",
-        "pos_label": "lean back"
+        "pos_label": "lean back",
+        "group": "6-DOF pose"
       },
       {
         "id": "roll",
         "label": "Roll (right down / left down)",
         "unit": "\u00b0",
-        "min": -11.4,
-        "max": 11.4,
+        "min": -12.55,
+        "max": 12.55,
         "step": 0.05,
         "default": 0.0,
         "precision": 2,
         "neg_label": "left down",
-        "pos_label": "right down"
+        "pos_label": "right down",
+        "group": "6-DOF pose"
       },
       {
         "id": "surge",
@@ -929,7 +1263,8 @@
         "default": 0.0,
         "precision": 1,
         "neg_label": "forward 50",
-        "pos_label": "rear 50"
+        "pos_label": "rear 50",
+        "group": "6-DOF pose"
       },
       {
         "id": "sway",
@@ -941,7 +1276,8 @@
         "default": 0.0,
         "precision": 1,
         "neg_label": "left 50",
-        "pos_label": "right 50"
+        "pos_label": "right 50",
+        "group": "6-DOF pose"
       },
       {
         "id": "yaw",
@@ -953,7 +1289,40 @@
         "default": 0.0,
         "precision": 1,
         "neg_label": "left 10",
-        "pos_label": "right 10"
+        "pos_label": "right 10",
+        "group": "6-DOF pose"
+      },
+      {
+        "id": "spanX",
+        "label": "Actuator spacing, left-right",
+        "unit": "mm",
+        "min": 684.0,
+        "max": 826.0,
+        "step": 1.0,
+        "default": 752.0,
+        "precision": 0,
+        "show_sign": false,
+        "neg_label": "684",
+        "zero_label": "752 (default)",
+        "pos_label": "826",
+        "keep": true,
+        "group": "Vertical-actuator spacing (chassis fit)"
+      },
+      {
+        "id": "spanY",
+        "label": "Actuator spacing, front-rear",
+        "unit": "mm",
+        "min": 1020.0,
+        "max": 1100.0,
+        "step": 1.0,
+        "default": 1020.0,
+        "precision": 0,
+        "show_sign": false,
+        "neg_label": "1020 (default)",
+        "zero_label": "",
+        "pos_label": "1100",
+        "keep": true,
+        "group": "Vertical-actuator spacing (chassis fit)"
       }
     ]
   },

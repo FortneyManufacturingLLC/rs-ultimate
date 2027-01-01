@@ -16,7 +16,7 @@
       780.0
     ],
     "solid_count": 53,
-    "volume_mm3": 45586363.3053
+    "volume_mm3": 45601433.8894
   },
   "assembly_with_electronics": {
     "max_mm": [
@@ -35,7 +35,7 @@
       780.0
     ],
     "solid_count": 62,
-    "volume_mm3": 57906977.5764
+    "volume_mm3": 57922048.1605
   },
   "chassis": {
     "generic-40-series-overlay": {
@@ -93,7 +93,7 @@
         780.0
       ],
       "solid_count": 58,
-      "volume_mm3": 53763259.9266
+      "volume_mm3": 53778330.5107
     },
     "tk-racing-pro-overlay": {
       "max_mm": [
@@ -344,26 +344,7 @@
       "solid_count": 1,
       "volume_mm3": 2632598.8877
     },
-    "rs-actuator-rod-horizontal": {
-      "max_mm": [
-        20.0,
-        12.0,
-        215.0
-      ],
-      "min_mm": [
-        -20.0,
-        -12.0,
-        -20.0
-      ],
-      "size_mm": [
-        40.0,
-        24.0,
-        235.0
-      ],
-      "solid_count": 1,
-      "volume_mm3": 65476.9352
-    },
-    "rs-actuator-rod-vertical": {
+    "rs-actuator-rod": {
       "max_mm": [
         26.5,
         26.5,
@@ -456,7 +437,7 @@
         70.0
       ],
       "solid_count": 1,
-      "volume_mm3": 105773.8752
+      "volume_mm3": 84461.3106
     },
     "surge-riser": {
       "max_mm": [
@@ -498,7 +479,7 @@
     },
     "tl-clevis": {
       "max_mm": [
-        55.0,
+        72.0,
         43.0,
         38.0
       ],
@@ -508,12 +489,12 @@
         -38.0
       ],
       "size_mm": [
-        55.0,
+        72.0,
         86.0,
         76.0
       ],
       "solid_count": 1,
-      "volume_mm3": 117161.0607
+      "volume_mm3": 105456.6383
     },
     "tl-saddle": {
       "max_mm": [
